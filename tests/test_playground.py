@@ -176,3 +176,73 @@ def test_playground_debug_false_by_default(monkeypatch):
     assert wa.app.config["MAX_CONTENT_LENGTH"] == 1024 * 1024
     # debug flag is read at app.run() time; verify env default.
     assert os.environ.get("AXIOM_DEBUG", "").lower() != "true"
+
+
+def test_playground_config_line_width_range(test_client):
+    """line_width outside [10, 500] should return 400."""
+    res = test_client.post(
+        "/api/format",
+        data=json.dumps(
+            {"source": '{"a":1}', "language": "json", "config": {"line_width": 5}}
+        ),
+        content_type="application/json",
+    )
+    assert res.status_code == 400
+    data = res.get_json()
+    assert "line_width" in data["error"]
+
+    res = test_client.post(
+        "/api/format",
+        data=json.dumps(
+            {"source": '{"a":1}', "language": "json", "config": {"line_width": 999}}
+        ),
+        content_type="application/json",
+    )
+    assert res.status_code == 400
+    data = res.get_json()
+    assert "line_width" in data["error"]
+
+    # Valid line_width should succeed.
+    res = test_client.post(
+        "/api/format",
+        data=json.dumps(
+            {"source": '{"a":1}', "language": "json", "config": {"line_width": 80}}
+        ),
+        content_type="application/json",
+    )
+    assert res.status_code == 200
+
+
+def test_playground_config_indent_width_range(test_client):
+    """indent_width outside [1, 16] should return 400."""
+    res = test_client.post(
+        "/api/format",
+        data=json.dumps(
+            {"source": '{"a":1}', "language": "json", "config": {"indent_width": 0}}
+        ),
+        content_type="application/json",
+    )
+    assert res.status_code == 400
+    data = res.get_json()
+    assert "indent_width" in data["error"]
+
+    res = test_client.post(
+        "/api/format",
+        data=json.dumps(
+            {"source": '{"a":1}', "language": "json", "config": {"indent_width": 99}}
+        ),
+        content_type="application/json",
+    )
+    assert res.status_code == 400
+    data = res.get_json()
+    assert "indent_width" in data["error"]
+
+    # Valid indent_width should succeed.
+    res = test_client.post(
+        "/api/format",
+        data=json.dumps(
+            {"source": '{"a":1}', "language": "json", "config": {"indent_width": 2}}
+        ),
+        content_type="application/json",
+    )
+    assert res.status_code == 200

@@ -67,9 +67,31 @@ def format_endpoint():
             )
         ), 413
 
+    config_data = payload.get("config", {})
     config = (
         Axiom().config.__class__.from_dict(config_data) if config_data else axiom.config
     )
+
+    # Validate config ranges to prevent extreme values.
+    if config.line_width < 10 or config.line_width > 500:
+        return _cors_headers(
+            jsonify(
+                {
+                    "formatted": None,
+                    "error": "line_width must be between 10 and 500",
+                }
+            )
+        ), 400
+    if config.indent_width < 1 or config.indent_width > 16:
+        return _cors_headers(
+            jsonify(
+                {
+                    "formatted": None,
+                    "error": "indent_width must be between 1 and 16",
+                }
+            )
+        ), 400
+
     engine_axiom = Axiom(config=config)
 
     try:
