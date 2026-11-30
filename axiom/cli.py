@@ -66,10 +66,20 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     targets: list[str] = []
+    skip_dirs = {
+        ".git", "node_modules", "__pycache__", ".pytest_cache",
+        ".venv", "venv", "env", "build", "dist", ".eggs", "*.egg-info",
+    }
     for pattern in args.files:
         p = Path(pattern)
         if p.is_dir():
-            targets.extend(str(x) for x in sorted(p.rglob("*")) if x.is_file())
+            for x in sorted(p.rglob("*")):
+                if not x.is_file():
+                    continue
+                # Skip common VCS / dependency / build directories.
+                if any(part in skip_dirs for part in x.parts):
+                    continue
+                targets.append(str(x))
         else:
             targets.append(str(p))
 
