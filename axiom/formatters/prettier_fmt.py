@@ -22,6 +22,9 @@ from ..errors import (
     UnsupportedLanguageError,
 )
 
+#: Maximum seconds to wait for Prettier to format a single file.
+PRETTIER_TIMEOUT_SECONDS = 60
+
 
 class PrettierFormatter(Formatter):
     name = "prettier"
@@ -53,9 +56,22 @@ class PrettierFormatter(Formatter):
 
     @staticmethod
     def _resolve_binary() -> tuple[str | None, bool]:
+        """Resolve the Prettier executable.
+
+        Priority:
+        1. ``PRETTIER_BIN`` environment variable (explicit user choice).
+        2. Local project ``node_modules/.bin/prettier`` (most reliable,
+           avoids npx shim issues on Windows).
+        3. ``prettier`` on PATH.
+        4. ``npx`` on PATH — only as a last resort; it downloads Prettier on
+           every run and is slow, so it is used only if nothing else exists.
+
+        Returns ``(binary_path_or_None, use_npx)``.
+        """
         env = os.environ.get("PRETTIER_BIN")
         if env:
             return env, False
+
         # Local project install (most reliable, avoids npx shim issues on Windows).
         here = Path(__file__).resolve().parents[2]
         # .cmd first: it is directly executable via CreateProcess on Windows.
@@ -63,10 +79,17 @@ class PrettierFormatter(Formatter):
             local = here / "node_modules" / ".bin" / name
             if local.is_file():
                 return str(local), False
-        for candidate in ("prettier", "npx"):
-            found = shutil.which(candidate)
-            if found:
-                return found, candidate == "npx"
+
+        # System prettier on PATH.
+        found = shutil.which("prettier")
+        if found:
+            return found, False
+
+        # npx as a last resort — not silent, not preferred.
+        found = shutil.which("npx")
+        if found:
+            return found, True
+
         return None, False
 
     def _extension_for(self, language: str | None) -> str:
@@ -85,6 +108,17 @@ class PrettierFormatter(Formatter):
                 "Prettier is not installed. Install it with "
                 "`npm install --save-dev prettier` or set PRETTIER_BIN to the "
                 "prettier executable."
+            )
+
+        if self._use_npx:
+            # npx is a last resort; make the cost visible instead of silent.
+            import warnings
+
+            warnings.warn(
+                "Using npx to run Prettier (slow, downloads on every run). "
+                "Install Prettier locally: `npm install --save-dev prettier` "
+                "or set PRETTIER_BIN to the prettier executable.",
+                stacklevel=2,
             )
 
         ext = self._extension_for(language)
@@ -120,14 +154,17 @@ class PrettierFormatter(Formatter):
                 tmp_path = tmp.name
             args.append(tmp_path)
             result = subprocess.run(
-                args, capture_output=True, text=True, timeout=60
+                args, capture_output=True, text=True, timeout=PRETTIER_TIMEOUT_SECONDS
             )
         except FileNotFoundError as exc:
             raise UnsupportedLanguageError(
                 f"Prettier binary not found: {self._binary}"
             ) from exc
         except subprocess.TimeoutExpired as exc:
-            raise FormattingError(f"Prettier timed out: {exc}") from exc
+            raise FormattingError(
+                f"Prettier timed out after {PRETTIER_TIMEOUT_SECONDS}s "
+                f"formatting {language or 'unknown'} source"
+            ) from exc
         finally:
             if tmp_path is not None:
                 try:
@@ -136,8 +173,13 @@ class PrettierFormatter(Formatter):
                     pass
 
         if result.returncode != 0:
-            msg = result.stderr.strip() or f"exit code {result.returncode}"
-            raise ParseError(f"Prettier failed: {msg}")
+            stderr = result.stderr.strip()
+            # Prettier prints a human-readable syntax error to stderr.
+            # Include exit code and language for debugging.
+            detail = stderr or f"exit code {result.returncode}"
+            raise ParseError(
+                f"Prettier failed to format {language or 'unknown'} source: {detail}"
+            )
 
         out = result.stdout
         if not out.endswith("\n"):
