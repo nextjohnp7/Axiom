@@ -23,7 +23,8 @@
     "onLanguage:less",
     "onLanguage:html",
     "onLanguage:graphql",
-    "onLanguage:vue"
+    "onLanguage:vue",
+    "onLanguage:python"
   ],
   "main": "./extension.js",
   "contributes": {
@@ -100,6 +101,10 @@
       {
         "language": "vue",
         "extension": "vue"
+      },
+      {
+        "language": "python",
+        "extension": "py"
       }
     ]
   },

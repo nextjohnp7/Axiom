@@ -15,7 +15,10 @@ const LANGUAGE_EXTENSIONS = {
   html: "html",
   graphql: "graphql",
   vue: "vue",
+  python: "py",
 };
+
+const REQUIRED_ARGS = ["--stdin", "--language"];
 
 /**
  * Axiom document formatting provider.
@@ -39,6 +42,17 @@ class AxiomFormatter {
       "${languageId}",
     ]);
 
+    // Validate required args are present so stdin and language are never lost.
+    const argString = rawArgs.join(" ");
+    const missing = REQUIRED_ARGS.filter((a) => !argString.includes(a));
+    if (missing.length > 0) {
+      const msg = `Axiom Format: args missing required flag(s): ${missing.join(
+        ", ",
+      )}. Source will not be sent via stdin and language may be wrong.`;
+      vscode.window.showErrorMessage(msg);
+      return [];
+    }
+
     const languageId = document.languageId;
     const extension = LANGUAGE_EXTENSIONS[languageId] || languageId;
 
@@ -49,10 +63,20 @@ class AxiomFormatter {
     const source = document.getText();
 
     return new Promise((resolve, reject) => {
-      const child = spawn(command, args, {
-        env: { ...process.env },
-        maxBuffer: 50 * 1024 * 1024,
-      });
+      let child;
+      try {
+        child = spawn(command, args, {
+          env: { ...process.env },
+          maxBuffer: 50 * 1024 * 1024,
+        });
+      } catch (err) {
+        reject(
+          new Error(
+            `Failed to start Axiom CLI ("${command}"): ${err.message}`,
+          ),
+        );
+        return;
+      }
 
       let stdout = "";
       let stderr = "";
@@ -69,7 +93,10 @@ class AxiomFormatter {
           return;
         }
         if (code !== 0) {
-          reject(new Error(stderr.trim() || `Axiom exited with code ${code}`));
+          const hint = stderr.trim()
+            ? stderr.trim()
+            : `Axiom exited with code ${code}. Is "${command}" the Axiom CLI?`;
+          reject(new Error(hint));
           return;
         }
 
@@ -87,6 +114,15 @@ class AxiomFormatter {
       });
 
       child.on("error", (err) => {
+        if (err.code === "ENOENT") {
+          reject(
+            new Error(
+              `Axiom CLI not found: "${command}" is not on PATH. Install Axiom (` +
+                `pip install -e .) or set axiomFormat.command to the axiom executable.`,
+            ),
+          );
+          return;
+        }
         reject(new Error(`Failed to start Axiom CLI: ${err.message}`));
       });
     });
