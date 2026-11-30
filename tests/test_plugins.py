@@ -1,12 +1,7 @@
 """Tests for the plugin system."""
 
-from pathlib import Path
-import tempfile
-
-from axiom.formatters.base import Formatter
 from axiom.formatters.json_fmt import JsonFormatter
-from axiom.formatters.registry import Registry
-from axiom.plugins.manager import PluginManager, PluginError
+from axiom.plugins.manager import PluginManager
 
 
 def test_register_valid_formatter():
@@ -37,9 +32,7 @@ def test_load_entry_points_loads_properties_plugin():
             eps = metadata.entry_points(group="axiom.formatters")
         except TypeError:
             eps = [
-                ep
-                for ep in metadata.entry_points()
-                if ep.group == "axiom.formatters"
+                ep for ep in metadata.entry_points() if ep.group == "axiom.formatters"
             ]
         if not eps:
             import pytest

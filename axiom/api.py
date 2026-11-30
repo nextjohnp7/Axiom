@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from .config import Config
 from .core import Engine
-from .errors import FormatterError
 from .formatters.registry import Registry
 from .plugins.manager import PluginManager, default_registry
 

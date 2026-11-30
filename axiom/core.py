@@ -9,9 +9,8 @@ from pathlib import Path
 
 from .config import Config
 from .errors import (
-    FormatterError,
-    UnsupportedLanguageError,
     ParseError,
+    UnsupportedLanguageError,
 )
 from .formatters.registry import Registry
 
@@ -42,9 +41,7 @@ class Engine:
             raise FileNotFoundError(f"File not found: {path}")
         source = p.read_text(encoding="utf-8")
         formatter = self.registry.get_for_file(str(p))
-        language = self.registry.language_for_extension(
-            p.suffix.lstrip(".").lower()
-        )
+        language = self.registry.language_for_extension(p.suffix.lstrip(".").lower())
         return formatter.format(source, self.config, language)
 
     def check_file(self, path: str) -> bool:

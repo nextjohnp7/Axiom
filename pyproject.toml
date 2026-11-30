@@ -12,7 +12,7 @@ dependencies = []
 [project.optional-dependencies]
 yaml = ["ruamel.yaml>=0.18", "PyYAML>=6.0"]
 python = ["black>=24.0"]
-dev = ["pytest>=8.0"]
+dev = ["pytest>=8.0", "ruff>=0.8.0"]
 playground = ["flask>=3.0"]
 
 [project.scripts]
@@ -21,6 +21,17 @@ axiom = "axiom.cli:main"
 [project.entry-points."axiom.formatters"]
 properties = "axiom.plugins.example_properties:formatter"
 python = "axiom.formatters.python_fmt:BlackFormatter"
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "C4", "PERF", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["axiom", "web", "tests"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["axiom"]

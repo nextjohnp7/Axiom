@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import json
-from typing import Iterable
+from collections.abc import Iterable
 
 from ..config import Config
+from ..errors import FormattingError, ParseError
 from .base import Formatter
-from ..errors import ParseError, FormattingError
 
 
 class JsonFormatter(Formatter):
@@ -21,9 +21,7 @@ class JsonFormatter(Formatter):
     def languages(self) -> Iterable[str]:
         return ("json",)
 
-    def format(
-        self, source: str, config: Config, language: str | None = None
-    ) -> str:
+    def format(self, source: str, config: Config, language: str | None = None) -> str:
         try:
             parsed = json.loads(source)
         except json.JSONDecodeError as exc:

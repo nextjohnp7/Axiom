@@ -5,9 +5,9 @@ from .config import Config
 from .core import Engine
 from .errors import (
     FormatterError,
-    UnsupportedLanguageError,
-    ParseError,
     FormattingError,
+    ParseError,
+    UnsupportedLanguageError,
 )
 
 __all__ = [

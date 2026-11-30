@@ -30,7 +30,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--config", help="Path to JSON config file")
     parser.add_argument(
-        "--list-languages", action="store_true", help="List supported languages and exit"
+        "--list-languages",
+        action="store_true",
+        help="List supported languages and exit",
     )
     return parser
 
@@ -64,8 +66,17 @@ def main(argv: list[str] | None = None) -> int:
 
     targets: list[str] = []
     skip_dirs = {
-        ".git", "node_modules", "__pycache__", ".pytest_cache",
-        ".venv", "venv", "env", "build", "dist", ".eggs", "*.egg-info",
+        ".git",
+        "node_modules",
+        "__pycache__",
+        ".pytest_cache",
+        ".venv",
+        "venv",
+        "env",
+        "build",
+        "dist",
+        ".eggs",
+        "*.egg-info",
     }
     for pattern in args.files:
         p = Path(pattern)
@@ -94,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 engine.write_file(target)
                 print(f"formatted: {target}")
-        except UnsupportedLanguageError:
+        except UnsupportedLanguageError:  # noqa: PERF203 — intentional: skip and continue
             continue
         except FormatterError as exc:
             print(f"error: {target}: {exc}", file=sys.stderr)

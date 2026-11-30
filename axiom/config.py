@@ -12,26 +12,26 @@ class Config:
     line_width: int = 80
     indent_width: int = 2
     indent_char: str = " "
-    quote_style: str = "double"      # "double" | "single"
+    quote_style: str = "double"  # "double" | "single"
     semicolons: bool = True
-    trailing_commas: str = "all"      # "none" | "es5" | "all"
+    trailing_commas: str = "all"  # "none" | "es5" | "all"
     preserve_comments: bool = True
 
     @classmethod
-    def defaults(cls) -> "Config":
+    def defaults(cls) -> Config:
         return cls()
 
     def to_dict(self) -> dict:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, data: dict) -> "Config":
+    def from_dict(cls, data: dict) -> Config:
         known = {f.name for f in fields(cls)}
         filtered = {k: v for k, v in data.items() if k in known}
         return cls(**filtered)
 
     @classmethod
-    def load(cls, path: str | Path | None) -> "Config":
+    def load(cls, path: str | Path | None) -> Config:
         if path is None:
             return cls.defaults()
         p = Path(path)

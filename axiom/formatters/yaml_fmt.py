@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import io
-from typing import Iterable
+from collections.abc import Iterable
 
 from ..config import Config
+from ..errors import FormatterError, FormattingError, ParseError
 from .base import Formatter
-from ..errors import ParseError, FormattingError
 
 
 class YamlFormatter(Formatter):

@@ -11,8 +11,8 @@ Covers:
 from __future__ import annotations
 
 import json
+
 from ruamel.yaml import YAML
-from ruamel.yaml.error import YAMLError
 
 from axiom import Axiom
 from axiom.config import Config

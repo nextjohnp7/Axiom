@@ -18,7 +18,7 @@ Extensions: ``.properties``, ``.env``.
 from __future__ import annotations
 
 import re
-from typing import Iterable
+from collections.abc import Iterable
 
 from axiom.config import Config
 from axiom.errors import ParseError

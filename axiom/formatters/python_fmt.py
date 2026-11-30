@@ -14,12 +14,11 @@ Error handling:
 from __future__ import annotations
 
 import subprocess
-import tempfile
-from typing import Iterable
+from collections.abc import Iterable
 
 from ..config import Config
-from .base import Formatter
 from ..errors import FormattingError, ParseError, UnsupportedLanguageError
+from .base import Formatter
 
 #: Maximum seconds to wait for Black to format a single file.
 BLACK_TIMEOUT_SECONDS = 60
@@ -64,9 +63,7 @@ class BlackFormatter(Formatter):
     def extension_language(self, ext: str) -> str:
         return "python"
 
-    def format(
-        self, source: str, config: Config, language: str | None = None
-    ) -> str:
+    def format(self, source: str, config: Config, language: str | None = None) -> str:
         if not self._binary:
             raise UnsupportedLanguageError(
                 "Black is not installed. Install it with "
@@ -87,7 +84,6 @@ class BlackFormatter(Formatter):
             # the user insists on tabs. Black simply ignores tab config.
             pass
 
-        tmp_path: str | None = None
         try:
             result = subprocess.run(
                 args,

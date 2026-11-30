@@ -6,7 +6,7 @@ import pytest
 
 from axiom.config import Config
 from axiom.core import Engine
-from axiom.errors import ParseError
+from axiom.errors import ParseError, UnsupportedLanguageError
 from axiom.formatters.python_fmt import BlackFormatter
 from axiom.formatters.registry import Registry
 
@@ -45,7 +45,7 @@ def test_python_missing_binary_raises():
     original = python_fmt.BlackFormatter._resolve_binary
     python_fmt.BlackFormatter._resolve_binary = staticmethod(lambda: None)  # type: ignore[method-assign]
     try:
-        with pytest.raises(Exception):
+        with pytest.raises(UnsupportedLanguageError):
             engine = _engine()
             engine.format_source("x = 1\n", "python")
     finally:

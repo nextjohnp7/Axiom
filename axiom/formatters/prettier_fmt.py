@@ -11,16 +11,16 @@ import os
 import shutil
 import subprocess
 import tempfile
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
 from ..config import Config
-from .base import Formatter
 from ..errors import (
     FormattingError,
     ParseError,
     UnsupportedLanguageError,
 )
+from .base import Formatter
 
 #: Maximum seconds to wait for Prettier to format a single file.
 PRETTIER_TIMEOUT_SECONDS = 60
@@ -100,9 +100,7 @@ class PrettierFormatter(Formatter):
     def extension_language(self, ext: str) -> str:
         return self._LANG_EXT.get(ext.lower(), "js")
 
-    def format(
-        self, source: str, config: Config, language: str | None = None
-    ) -> str:
+    def format(self, source: str, config: Config, language: str | None = None) -> str:
         if not self._binary:
             raise UnsupportedLanguageError(
                 "Prettier is not installed. Install it with "

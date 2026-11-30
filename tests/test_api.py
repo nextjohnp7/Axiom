@@ -1,7 +1,6 @@
 """Tests for the public API."""
 
 from axiom import Axiom
-from axiom.config import Config
 
 
 def test_api_format_string():

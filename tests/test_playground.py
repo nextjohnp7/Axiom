@@ -5,8 +5,6 @@ import os
 
 import web.app
 
-from axiom import Axiom
-
 
 def test_playground_languages_endpoint(test_client):
     res = test_client.get("/api/languages")
@@ -50,11 +48,13 @@ def test_playground_format_invalid(test_client):
 def test_playground_format_custom_config(test_client):
     res = test_client.post(
         "/api/format",
-        data=json.dumps({
-            "source": '{"a":1}',
-            "language": "json",
-            "config": {"indent_width": 4},
-        }),
+        data=json.dumps(
+            {
+                "source": '{"a":1}',
+                "language": "json",
+                "config": {"indent_width": 4},
+            }
+        ),
         content_type="application/json",
     )
     assert res.status_code == 200

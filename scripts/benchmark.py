@@ -9,6 +9,7 @@ printed to stdout and appended to BENCHMARK.md for the record.
 from __future__ import annotations
 
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -16,10 +17,14 @@ from axiom import Axiom
 
 REPEATS = 3
 SIZES = [10, 100, 1000]  # number of top-level entries
+LARGE_SIZES = [15000]  # entries that produce >1 MB source for JSON/YAML
 
 
 def make_json(n: int) -> str:
-    data = {f"key_{i:06d}": {"a": i, "b": [i, i + 1, i + 2], "c": "x" * 20} for i in range(n)}
+    data = {
+        f"key_{i:06d}": {"a": i, "b": [i, i + 1, i + 2], "c": "x" * 20}
+        for i in range(n)
+    }
     return json.dumps(data, separators=(",", ":"))
 
 
@@ -28,7 +33,7 @@ def make_yaml(n: int) -> str:
     for i in range(n):
         lines.append(f"key_{i:06d}:")
         lines.append(f"  a: {i}")
-        lines.append(f"  b:")
+        lines.append("  b:")
         lines.append(f"    - {i}")
         lines.append(f"    - {i + 1}")
         lines.append(f"    - {i + 2}")
@@ -37,14 +42,19 @@ def make_yaml(n: int) -> str:
 
 
 def make_js(n: int) -> str:
-    lines = [f"const obj{i} = {{ a: {i}, b: [{i}, {i+1}, {i+2}] }};" for i in range(n)]
+    lines = [
+        f"const obj{i} = {{ a: {i}, b: [{i}, {i + 1}, {i + 2}] }};" for i in range(n)
+    ]
     return "\n".join(lines) + "\n"
 
 
-def bench(name: str, maker, language: str) -> list[dict]:
+def bench(
+    name: str, maker, language: str, sizes: list[int] | None = None
+) -> list[dict]:
     axiom = Axiom()
+    sizes = sizes or SIZES
     results = []
-    for n in SIZES:
+    for n in sizes:
         source = maker(n)
         times = []
         for _ in range(REPEATS):
@@ -65,11 +75,13 @@ def bench(name: str, maker, language: str) -> list[dict]:
 
 
 def main() -> None:
+    large = "--large" in sys.argv
+    sizes = LARGE_SIZES if large else SIZES
     all_results = []
-    all_results += bench("json", make_json, "json")
-    all_results += bench("yaml", make_yaml, "yaml")
+    all_results += bench("json", make_json, "json", sizes)
+    all_results += bench("yaml", make_yaml, "yaml", sizes)
     try:
-        all_results += bench("js", make_js, "javascript")
+        all_results += bench("js", make_js, "javascript", sizes)
     except Exception as exc:  # prettier may not be available
         print(f"JS benchmark skipped: {exc}")
 
@@ -77,9 +89,11 @@ def main() -> None:
     lines.append("| language | entries | source bytes | avg seconds | bytes/sec |")
     lines.append("| --- | --- | --- | --- | --- |")
     for r in all_results:
-        lines.append(
-            f"| {r['language']} | {r['entries']} | {r['source_bytes']} | "
-            f"{r['avg_seconds']} | {r['bytes_per_sec']} |"
+        lines.extend(
+            [
+                f"| {r['language']} | {r['entries']} | {r['source_bytes']} | "
+                f"{r['avg_seconds']} | {r['bytes_per_sec']} |",
+            ]
         )
     lines.append("")
     print("\n".join(lines))

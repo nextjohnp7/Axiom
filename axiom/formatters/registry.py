@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
-from .base import Formatter
 from ..errors import UnsupportedLanguageError
+from .base import Formatter
 
 
 class Registry:

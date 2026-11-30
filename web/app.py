@@ -6,9 +6,9 @@ same Axiom API as the CLI, guaranteeing identical results.
 
 from __future__ import annotations
 
-import json
 import os
-from flask import Flask, request, jsonify, send_from_directory, Response
+
+from flask import Flask, Response, jsonify, request, send_from_directory
 
 from axiom.api import Axiom
 from axiom.errors import FormatterError
@@ -58,13 +58,18 @@ def format_endpoint():
     # Reject sources larger than the configured limit (defense in depth;
     # Flask also rejects oversized request bodies with 413).
     if len(source) > app.config["MAX_CONTENT_LENGTH"]:
-        return _cors_headers(jsonify({
-            "formatted": None,
-            "error": f"Source exceeds {app.config['MAX_CONTENT_LENGTH']} bytes",
-        })), 413
+        return _cors_headers(
+            jsonify(
+                {
+                    "formatted": None,
+                    "error": f"Source exceeds {app.config['MAX_CONTENT_LENGTH']} bytes",
+                }
+            )
+        ), 413
 
-    config = Axiom().config.__class__.from_dict(config_data) \
-        if config_data else axiom.config
+    config = (
+        Axiom().config.__class__.from_dict(config_data) if config_data else axiom.config
+    )
     engine_axiom = Axiom(config=config)
 
     try:
@@ -73,8 +78,14 @@ def format_endpoint():
     except FormatterError as exc:
         return _cors_headers(jsonify({"formatted": None, "error": str(exc)})), 400
     except Exception as exc:  # noqa: BLE001 — playground must never crash
-        return _cors_headers(jsonify({"formatted": None, "error": f"Unexpected error: {exc}"})), 500
+        return _cors_headers(
+            jsonify({"formatted": None, "error": f"Unexpected error: {exc}"})
+        ), 500
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=os.environ.get("AXIOM_DEBUG", "").lower() == "true")
+    app.run(
+        host="127.0.0.1",
+        port=5000,
+        debug=os.environ.get("AXIOM_DEBUG", "").lower() == "true",
+    )

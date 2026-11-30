@@ -15,9 +15,7 @@ import importlib.util
 import sys
 from pathlib import Path
 from types import ModuleType
-from typing import Iterable
 
-from ..config import Config
 from ..errors import FormatterError
 from ..formatters.base import Formatter
 from ..formatters.registry import Registry
@@ -32,7 +30,7 @@ class PluginManager:
 
     def __init__(self, registry: Registry | None = None) -> None:
         self.registry = registry or Registry()
-        self.loaded: list[str] = []          # sources that loaded OK
+        self.loaded: list[str] = []  # sources that loaded OK
         self.errors: list[tuple[str, str]] = []  # (source, error message)
 
     # ------------------------------------------------------------------ #
@@ -73,9 +71,7 @@ class PluginManager:
         try:
             entry_points = metadata.entry_points(group=group)
         except TypeError:  # older importlib.metadata: .select() not available
-            entry_points = [
-                ep for ep in metadata.entry_points() if ep.group == group
-            ]
+            entry_points = [ep for ep in metadata.entry_points() if ep.group == group]
 
         for ep in entry_points:
             source = f"entry-point:{ep.name}"
@@ -134,15 +130,12 @@ class PluginManager:
             if isinstance(result, Formatter):
                 return result
         raise PluginError(
-            f"{source} did not resolve to a Formatter "
-            f"(got {type(obj).__name__})"
+            f"{source} did not resolve to a Formatter (got {type(obj).__name__})"
         )
 
     @staticmethod
     def _import_file(path: Path) -> ModuleType:
-        spec = importlib.util.spec_from_file_location(
-            f"axiom_plugin_{path.stem}", path
-        )
+        spec = importlib.util.spec_from_file_location(f"axiom_plugin_{path.stem}", path)
         if spec is None or spec.loader is None:
             raise PluginError(f"cannot load spec for {path}")
         module = importlib.util.module_from_spec(spec)
@@ -199,8 +192,8 @@ def default_registry() -> tuple[Registry, PluginManager]:
     afterwards and their failures are isolated per-plugin.
     """
     from ..formatters.json_fmt import JsonFormatter
-    from ..formatters.yaml_fmt import YamlFormatter
     from ..formatters.prettier_fmt import PrettierFormatter
+    from ..formatters.yaml_fmt import YamlFormatter
 
     registry = Registry()
     manager = PluginManager(registry)

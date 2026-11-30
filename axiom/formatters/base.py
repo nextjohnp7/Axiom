@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Iterable
+from collections.abc import Iterable
 
 from ..config import Config
 
@@ -32,8 +32,9 @@ class Formatter(ABC):
     def supports(self, identifier: str) -> bool:
         """Return True if this formatter handles a language or extension."""
         ident = identifier.lower().lstrip(".")
-        return ident in {e.lower() for e in self.extensions} or \
-            ident in {l.lower() for l in self.languages}
+        return ident in {e.lower() for e in self.extensions} or ident in {
+            lang.lower() for lang in self.languages
+        }
 
     def extension_language(self, ext: str) -> str:
         """Primary language for a given extension (default: first language)."""
