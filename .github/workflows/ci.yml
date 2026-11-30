@@ -76,3 +76,5 @@ jobs:
           # Any diff means a file was committed unformatted.
           python -m axiom.cli . || true
           git diff --exit-code
+
+# End of CI workflow. Jobs: test, lint, format-check.
