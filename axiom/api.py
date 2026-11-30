@@ -5,10 +5,8 @@ from __future__ import annotations
 from .config import Config
 from .core import Engine
 from .errors import FormatterError
-from .formatters.json_fmt import JsonFormatter
-from .formatters.yaml_fmt import YamlFormatter
-from .formatters.prettier_fmt import PrettierFormatter
 from .formatters.registry import Registry
+from .plugins.manager import PluginManager, default_registry
 
 
 class Axiom:
@@ -22,10 +20,9 @@ class Axiom:
 
     def __init__(self, config: Config | None = None) -> None:
         self.config = config or Config.defaults()
-        self._registry = Registry()
-        self._registry.register(JsonFormatter())
-        self._registry.register(YamlFormatter())
-        self._registry.register(PrettierFormatter())
+        self._registry: Registry
+        self._manager: PluginManager
+        self._registry, self._manager = default_registry()
         self._engine = Engine(registry=self._registry, config=self.config)
 
     def format_string(self, source: str, language: str) -> str:

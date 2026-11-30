@@ -184,3 +184,34 @@ class PluginManager:
             "languages": sorted(self.registry.languages()),
             "extensions": sorted(self.registry.extensions()),
         }
+
+
+def default_registry() -> tuple[Registry, PluginManager]:
+    """Build the default registry with built-in formatters + entry points.
+
+    Returns ``(registry, manager)`` where ``registry`` contains all
+    discoverable formatters (built-in JSON/YAML/Prettier plus any third-party
+    plugins registered under the ``axiom.formatters`` entry-point group) and
+    ``manager`` is the PluginManager used to build it (useful for inspecting
+    load errors via ``manager.summary()``).
+
+    Built-in formatters are registered first; entry-point plugins are loaded
+    afterwards and their failures are isolated per-plugin.
+    """
+    from ..formatters.json_fmt import JsonFormatter
+    from ..formatters.yaml_fmt import YamlFormatter
+    from ..formatters.prettier_fmt import PrettierFormatter
+
+    registry = Registry()
+    manager = PluginManager(registry)
+
+    # Built-in formatters (always available, no external runtime import
+    # failures at module load time).
+    manager.register(JsonFormatter(), source="builtin:json")
+    manager.register(YamlFormatter(), source="builtin:yaml")
+    manager.register(PrettierFormatter(), source="builtin:prettier")
+
+    # Third-party plugins via entry points (e.g. properties/dotenv).
+    manager.load_entry_points(group="axiom.formatters")
+
+    return registry, manager

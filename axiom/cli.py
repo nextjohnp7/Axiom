@@ -9,10 +9,8 @@ from pathlib import Path
 from .config import Config
 from .core import Engine
 from .errors import FormatterError, UnsupportedLanguageError
-from .formatters.json_fmt import JsonFormatter
-from .formatters.yaml_fmt import YamlFormatter
-from .formatters.prettier_fmt import PrettierFormatter
 from .formatters.registry import Registry
+from .plugins.manager import PluginManager, default_registry
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -42,10 +40,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     config = Config.load(args.config)
-    registry = Registry()
-    registry.register(JsonFormatter())
-    registry.register(YamlFormatter())
-    registry.register(PrettierFormatter())
+    registry: Registry
+    manager: PluginManager
+    registry, manager = default_registry()
     engine = Engine(registry=registry, config=config)
 
     if args.list_languages:

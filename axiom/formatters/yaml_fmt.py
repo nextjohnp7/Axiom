@@ -5,9 +5,6 @@ from __future__ import annotations
 import io
 from typing import Iterable
 
-from ruamel.yaml import YAML
-from ruamel.yaml.error import YAMLError
-
 from ..config import Config
 from .base import Formatter
 from ..errors import ParseError, FormattingError
@@ -25,6 +22,15 @@ class YamlFormatter(Formatter):
         return ("yaml", "yml")
 
     def format(self, source: str, config: Config, language: str | None = None) -> str:
+        # Lazy import: ruamel.yaml is an optional dependency.
+        try:
+            from ruamel.yaml import YAML
+            from ruamel.yaml.error import YAMLError
+        except ImportError as exc:
+            raise FormatterError(
+                "YAML formatting requires ruamel.yaml. Install it with "
+                "`pip install axiom[yaml]`"
+            ) from exc
         try:
             parsed = YAML(typ="safe").load(source)
         except YAMLError as exc:
