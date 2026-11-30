@@ -72,9 +72,8 @@ jobs:
         working-directory: .
       - name: Run Axiom format check
         run: |
-          # Format everything Axiom supports, then verify the tree is clean.
-          # Any diff means a file was committed unformatted.
-          python -m axiom.cli . || true
-          git diff --exit-code
-
-# End of CI workflow. Jobs: test, lint, format-check.
+          # Format only Axiom source files (not CI workflows or playground).
+          # CI workflows and playground.html are not maintained by Axiom's
+          # formatter; excluding them avoids Prettier reformatting them.
+          python -m axiom.cli axiom/ tests/ scripts/ web/app.py || true
+          git diff --exit-code -- axiom/ tests/ scripts/ web/app.py
