@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "axiom"
+version = "0.1.0"
+description = "Opinionated, production-ready code formatter"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+yaml = ["PyYAML>=6.0"]
+dev = ["pytest>=8.0"]
+playground = ["flask>=3.0"]
+
+[project.scripts]
+axiom = "axiom.cli:main"
+
+[project.entry-points."axiom.formatters"]
+properties = "axiom.plugins.example_properties:formatter"
+
+[tool.hatch.build.targets.wheel]
+packages = ["axiom"]

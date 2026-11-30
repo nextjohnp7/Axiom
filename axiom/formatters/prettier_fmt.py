@@ -1,0 +1,145 @@
+"""Prettier-based formatter for web languages.
+
+Wraps the Prettier binary (Node.js) as a subprocess. Prettier is the
+established, syntax-aware formatter for JavaScript/TypeScript/CSS/HTML and
+related formats. Axiom never re-implements these parsers.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+from typing import Iterable
+
+from ..config import Config
+from .base import Formatter
+from ..errors import (
+    FormattingError,
+    ParseError,
+    UnsupportedLanguageError,
+)
+
+
+class PrettierFormatter(Formatter):
+    name = "prettier"
+
+    _LANG_EXT = {
+        "javascript": "js",
+        "typescript": "ts",
+        "jsx": "jsx",
+        "tsx": "tsx",
+        "flow": "js",
+        "css": "css",
+        "scss": "scss",
+        "less": "less",
+        "html": "html",
+        "graphql": "graphql",
+        "vue": "vue",
+    }
+
+    def __init__(self) -> None:
+        self._binary, self._use_npx = self._resolve_binary()
+
+    @property
+    def extensions(self) -> Iterable[str]:
+        return tuple(sorted(set(self._LANG_EXT.values())))
+
+    @property
+    def languages(self) -> Iterable[str]:
+        return tuple(sorted(self._LANG_EXT.keys()))
+
+    @staticmethod
+    def _resolve_binary() -> tuple[str | None, bool]:
+        env = os.environ.get("PRETTIER_BIN")
+        if env:
+            return env, False
+        # Local project install (most reliable, avoids npx shim issues on Windows).
+        here = Path(__file__).resolve().parents[2]
+        # .cmd first: it is directly executable via CreateProcess on Windows.
+        for name in ("prettier.cmd", "prettier"):
+            local = here / "node_modules" / ".bin" / name
+            if local.is_file():
+                return str(local), False
+        for candidate in ("prettier", "npx"):
+            found = shutil.which(candidate)
+            if found:
+                return found, candidate == "npx"
+        return None, False
+
+    def _extension_for(self, language: str | None) -> str:
+        if not language:
+            return "js"
+        return self._LANG_EXT.get(language.lower(), "js")
+
+    def extension_language(self, ext: str) -> str:
+        return self._LANG_EXT.get(ext.lower(), "js")
+
+    def format(
+        self, source: str, config: Config, language: str | None = None
+    ) -> str:
+        if not self._binary:
+            raise UnsupportedLanguageError(
+                "Prettier is not installed. Install it with "
+                "`npm install --save-dev prettier` or set PRETTIER_BIN to the "
+                "prettier executable."
+            )
+
+        ext = self._extension_for(language)
+        args = [self._binary]
+        if self._use_npx:
+            args.append("prettier")
+        args += [
+            "--print-width",
+            str(config.line_width),
+            "--tab-width",
+            str(config.indent_width),
+        ]
+        if config.indent_char == "\t":
+            args.append("--use-tabs")
+        if config.quote_style == "single":
+            args.append("--single-quote")
+        if not config.semicolons:
+            args.append("--no-semi")
+        trailing = config.trailing_commas
+        if trailing == "none":
+            args += ["--trailing-comma", "none"]
+        elif trailing == "es5":
+            args += ["--trailing-comma", "es5"]
+        else:
+            args += ["--trailing-comma", "all"]
+
+        tmp_path: str | None = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                "w", suffix=f".{ext}", delete=False, encoding="utf-8"
+            ) as tmp:
+                tmp.write(source)
+                tmp_path = tmp.name
+            args.append(tmp_path)
+            result = subprocess.run(
+                args, capture_output=True, text=True, timeout=60
+            )
+        except FileNotFoundError as exc:
+            raise UnsupportedLanguageError(
+                f"Prettier binary not found: {self._binary}"
+            ) from exc
+        except subprocess.TimeoutExpired as exc:
+            raise FormattingError(f"Prettier timed out: {exc}") from exc
+        finally:
+            if tmp_path is not None:
+                try:
+                    os.unlink(tmp_path)
+                except OSError:
+                    pass
+
+        if result.returncode != 0:
+            msg = result.stderr.strip() or f"exit code {result.returncode}"
+            raise ParseError(f"Prettier failed: {msg}")
+
+        out = result.stdout
+        if not out.endswith("\n"):
+            out += "\n"
+        return out

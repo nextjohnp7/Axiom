@@ -1,0 +1,71 @@
+{
+  "name": "axiom-format",
+  "displayName": "Axiom Format",
+  "description": "Format code with the Axiom opinionated code formatter.",
+  "version": "0.1.0",
+  "publisher": "axiom",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Formatters",
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onLanguage:json",
+    "onLanguage:yaml",
+    "onLanguage:javascript",
+    "onLanguage:javascriptreact",
+    "onLanguage:typescript",
+    "onLanguage:typescriptreact",
+    "onLanguage:css",
+    "onLanguage:scss",
+    "onLanguage:less",
+    "onLanguage:html",
+    "onLanguage:graphql",
+    "onLanguage:vue"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Axiom Format",
+      "properties": {
+        "axiomFormat.command": {
+          "type": "string",
+          "default": "python",
+          "description": "Command used to run the Axiom CLI (python, python3, or axiom)."
+        },
+        "axiomFormat.args": {
+          "type": "array",
+          "default": [
+            "-m",
+            "axiom.cli",
+            "--stdin",
+            "--language",
+            "${languageId}"
+          ],
+          "description": "Extra arguments passed to the Axiom CLI."
+        }
+      }
+    },
+    "formatters": [
+      { "language": "json", "extension": "json" },
+      { "language": "yaml", "extension": "yaml" },
+      { "language": "yaml", "extension": "yml" },
+      { "language": "javascript", "extension": "js" },
+      { "language": "javascriptreact", "extension": "jsx" },
+      { "language": "typescript", "extension": "ts" },
+      { "language": "typescriptreact", "extension": "tsx" },
+      { "language": "css", "extension": "css" },
+      { "language": "scss", "extension": "scss" },
+      { "language": "less", "extension": "less" },
+      { "language": "html", "extension": "html" },
+      { "language": "graphql", "extension": "graphql" },
+      { "language": "vue", "extension": "vue" }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "echo \"Axiom formatter requires no build step\"",
+    "package": "vsce package"
+  }
+}

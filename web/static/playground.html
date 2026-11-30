@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Axiom Playground</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<style>
+:root {
+  --foreground: #cdd6f4;
+  --muted-foreground: #6c7086;
+  --accent: #89b4fa;
+  --border: #45475a;
+  --card: #313244;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: #1e1e2e;
+  color: var(--foreground);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  background: #181825;
+}
+header h1 { font-size: 1rem; color: var(--accent); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+.toolbar { display: flex; align-items: center; gap: 0.75rem; flex: 1; flex-wrap: wrap; }
+select, input, button {
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.9rem;
+}
+select { cursor: pointer; }
+button { cursor: pointer; font-weight: 600; }
+button.primary { background: var(--accent); color: #111827; border: none; }
+button.primary:hover { filter: brightness(1.1); }
+button.secondary { background: transparent; color: var(--muted-foreground); }
+button.secondary:hover { color: var(--foreground); border-color: var(--foreground); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+main { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 1rem 1.5rem; gap: 1rem; }
+.panels { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; min-height: 0; }
+@media (max-width: 768px) { .panels { grid-template-columns: 1fr; } }
+.panel { display: flex; flex-direction: column; min-height: 0; background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.panel-header { padding: 0.6rem 1rem; border-bottom: 1px solid var(--border); background: #181825; font-size: 0.85rem; color: var(--muted-foreground); font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+.panel-body { flex: 1; padding: 1rem; position: relative; overflow: hidden; }
+textarea {
+  width: 100%; height: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9rem;
+  background: transparent; color: var(--foreground); border: none; outline: none; resize: none;
+  display: block;
+}
+.token-line { display: block; }
+.gutter { position: absolute; left: 0; top: 1rem; bottom: 1rem; width: 2.5rem; text-align: right; padding-right: 0.75rem; font-family: ui-monospace, monospace; font-size: 0.85rem; color: var(--muted-foreground); user-select: none; pointer-events: none; border-right: 1px solid var(--border); }
+.error-box { padding: 0.75rem 1rem; background: rgba(248, 81, 73, 0.15); border: 1px solid rgba(248, 81, 73, 0.4); border-radius: 6px; color: #f38ba8; font-size: 0.9rem; display: none; }
+.actions { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.5rem; }
+.examples { padding: 0.75rem 1rem; border-top: 1px solid var(--border); background: #181825; }
+.examples h3 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted-foreground); margin-bottom: 0.5rem; }
+.example-list { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.5rem; scrollbar-width: none; }
+.example-list::-webkit-scrollbar { display: none; }
+.example-chip { background: var(--card); border: 1px solid var(--border); color: var(--muted-foreground); border-radius: 4px; padding: 0.35rem 0.75rem; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
+.example-chip:hover { color: var(--foreground); border-color: var(--accent); }
+.status { padding: 0.4rem 1rem; font-size: 0.8rem; color: var(--muted-foreground); border-top: 1px solid var(--border); background: #181825; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Axiom Playground</h1>
+  <div class="toolbar">
+    <label>Language <select id="lang"></select></label>
+    <label>Line width <input type="number" id="lineWidth" min="20" max="200" value="80" style="width:5rem;"></label>
+    <label>Indent width <input type="number" id="indentWidth" min="1" max="8" value="2" style="width:5rem;"></label>
+    <label>Indent char
+      <select id="indentChar" style="width:7rem;">
+        <option value=" ">Spaces</option>
+        <option value="	">Tab</option>
+      </select>
+    </label>
+    <label>Quotes
+      <select id="quoteStyle">
+        <option value="double">Double</option>
+        <option value="single">Single</option>
+      </select>
+    </label>
+    <label>Semicolons
+      <select id="semicolons">
+        <option value="true">Yes</option>
+        <option value="false">No</option>
+      </select>
+    </label>
+    <label>Trailing commas
+      <select id="trailingCommas">
+        <option value="all">All</option>
+        <option value="es5">ES5</option>
+        <option value="none">None</option>
+      </select>
+    </label>
+    <button class="primary" id="formatBtn">Format</button>
+    <button class="secondary" id="copyBtn">Copy output</button>
+  </div>
+</header>
+<main>
+  <div class="panels">
+    <div class="panel">
+      <div class="panel-header">Input <span id="inputCount">0 chars</span></div>
+      <div class="panel-body"><div id="inputGutter" class="gutter"></div><textarea id="input" spellcheck="false"></textarea></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">Formatted output <span id="outputCount">0 chars</span></div>
+      <div class="panel-body"><div id="outputGutter" class="gutter"></div><textarea id="output" readonly spellcheck="false"></textarea></div>
+    </div>
+  </div>
+  <div class="error-box" id="errorBox"></div>
+  <div class="actions">
+    <span id="status" style="color:var(--muted-foreground); font-size:0.8rem;">Ready</span>
+  </div>
+  <div class="examples">
+    <h3>Examples</h3>
+    <div class="example-list" id="exampleList"></div>
+  </div>
+  <div class="status" id="footer">Axiom &middot; same engine as CLI and public API</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>
+const EXAMPLES = {
+  json: '{\n  "name": "Axiom",\n  "version": "0.1.0",\n  "features": ["json","yaml","js","ts","css","html","vue"]\n}',
+  yaml: 'name: Axiom\nversion: "0.1.0"\nfeatures:\n  - json\n  - yaml\n  - javascript\n  - css\n  - html\nsettings:\n  indent: 2\n  quotes: double\n',
+  javascript: 'const obj={a:1,b:2};\nfunction foo(){return obj;\n}\nconst x = { a: 1, b: [ 1, 2, 3 ] };\n',
+  typescript: 'interface User {\n  id: number;\n  name: string;\n  email?: string;\n}\nconst user: User = { id: 1, name: "Ada" };\nfunction greet(u: User): string {\n  return `Hello, ${u.name}`;\n}\n',
+  css: '.card{display:flex;flex-direction:column;gap:1rem;padding:1rem;}\n.card h2{margin:0;font-size:1.25rem;}\n.card p{color:#666;line-height:1.5;}\n@media (max-width: 600px) {\n  .card { padding: 0.5rem; }\n}\n',
+  html: '<!DOCTYPE html>\n<html lang="en">\n<head><meta charset="UTF-8"><title>Page</title></head>\n<body>\n  <header>\n    <nav>\n      <ul>\n        <li><a href="/">Home</a></li>\n        <li><a href="/about">About</a></li>\n      </ul>\n    </nav>\n  </header>\n  <main>\n    <h1>Welcome</h1>\n    <p>This is a paragraph.</p>\n  </main>\n</body>\n</html>',
+  vue: '<template>\n  <div class="card">\n    <h1>{{ title }}</h1>\n    <button @click="increment">{{ count }}</button>\n  </div>\n</template>\n\n<script>\nexport default {\n  data() {\n    return { title: "Axiom", count: 0 };\n  },\n  methods: {\n    increment() { this.count++; }\n  }\n};\n</script>\n\n<style scoped>\n.card { padding: 1rem; border: 1px solid #ccc; }\n</style>\n',
+  scss: '$primary: #89b4fa;\n$spacing: 1rem;\n\n.card {\n  display: flex;\n  gap: $spacing;\n  padding: $spacing;\n  border: 1px solid lighten($primary, 40%);\n\n  &__title {\n    font-size: 1.25rem;\n    color: $primary;\n  }\n}\n',
+  less: '@primary: #89b4fa;\n@spacing: 1rem;\n.card {\n  display: flex;\n  gap: @spacing;\n  padding: @spacing;\n  border: 1px solid lighten(@primary, 40%);\n}\n',
+  graphql: 'type User {\n  id: ID!\n  name: String!\n  email: String\n}\n\ntype Query {\n  user(id: ID!): User\n  users: [User!]!\n}\n',
+  flow: '// @flow\nfunction add(x: number, y: number): number {\n  return x + y;\n}\nconst obj: { a: number, b: string } = { a: 1, b: "hi" };\n',
+  tsx: 'import React from "react";\ninterface Props {\n  title: string;\n  count: number;\n}\nexport const Card: React.FC<Props> = ({ title, count }) => (\n  <div className="card">\n    <h1>{title}</h1>\n    <button onClick={() => {}}>{count}</button>\n  </div>\n);\n',
+  jsx: 'import React from "react";\nexport const Card = ({ title, count }) => (\n  <div className="card">\n    <h1>{title}</h1>\n    <button>{count}</button>\n  </div>\n);\n',
+};
+
+const langSelect = document.getElementById("lang");
+const input = document.getElementById("input");
+const output = document.getElementById("output");
+const formatBtn = document.getElementById("formatBtn");
+const copyBtn = document.getElementById("copyBtn");
+const errorBox = document.getElementById("errorBox");
+const exampleList = document.getElementById("exampleList");
+const status = document.getElementById("status");
+const inputCount = document.getElementById("inputCount");
+const outputCount = document.getElementById("outputCount");
+
+let languages = [];
+let debounceTimer = null;
+
+function escapeHtml(unsafe) {
+  return unsafe
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function renderGutter(text, gutterId) {
+  const lines = text.split("\n");
+  const gutter = document.getElementById(gutterId);
+  gutter.innerHTML = lines.map((_, i) => (i + 1)).join("<br>");
+}
+
+function updateCounters() {
+  inputCount.textContent = input.value.length + " chars";
+  outputCount.textContent = output.value.length + " chars";
+  renderGutter(input.value, "inputGutter");
+  renderGutter(output.value, "outputGutter");
+}
+
+input.addEventListener("input", () => {
+  updateCounters();
+  if (debounceTimer) clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(formatNow, 800);
+});
+
+function getConfig() {
+  return {
+    line_width: parseInt(document.getElementById("lineWidth").value) || 80,
+    indent_width: parseInt(document.getElementById("indentWidth").value) || 2,
+    indent_char: document.getElementById("indentChar").value,
+    quote_style: document.getElementById("quoteStyle").value,
+    semicolons: document.getElementById("semicolons").value === "true",
+    trailing_commas: document.getElementById("trailingCommas").value,
+    preserve_comments: true,
+  };
+}
+
+async function formatNow() {
+  const lang = langSelect.value;
+  const cfg = getConfig();
+  formatBtn.disabled = true;
+  formatBtn.textContent = "Formatting…";
+  errorBox.style.display = "none";
+  status.textContent = "Formatting…";
+  try {
+    const res = await fetch("/api/format", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ source: input.value, language: lang, config: cfg }),
+    });
+    const data = await res.json();
+    if (data.error) {
+      errorBox.textContent = data.error;
+      errorBox.style.display = "block";
+      output.value = "";
+    } else {
+      output.value = data.formatted || "";
+      Prism.highlightAllUnder(document.getElementById("output"));
+    }
+  } catch (err) {
+    errorBox.textContent = "Request failed: " + err.message;
+    errorBox.style.display = "block";
+    output.value = "";
+  } finally {
+    formatBtn.disabled = false;
+    formatBtn.textContent = "Format";
+    status.textContent = data && data.error ? "Error" : "Ready";
+    updateCounters();
+  }
+}
+
+formatBtn.addEventListener("click", formatNow);
+
+copyBtn.addEventListener("click", async () => {
+  if (!output.value) return;
+  try {
+    await navigator.clipboard.writeText(output.value);
+    const old = copyBtn.textContent;
+    copyBtn.textContent = "Copied!";
+    setTimeout(() => (copyBtn.textContent = old), 1200);
+  } catch (err) {
+    output.select();
+    document.execCommand("copy");
+  }
+});
+
+async function loadLanguages() {
+  try {
+    const res = await fetch("/api/languages");
+    const data = await res.json();
+    languages = data.languages || [];
+    langSelect.innerHTML = languages.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join("");
+    // default to json if available
+    if (languages.includes("json")) langSelect.value = "json";
+    loadExamples();
+  } catch (err) {
+    status.textContent = "Failed to load languages";
+  }
+}
+
+function loadExamples() {
+  const lang = langSelect.value;
+  const ex = EXAMPLES[lang];
+  if (ex) {
+    input.value = ex;
+    updateCounters();
+    renderGutter(input.value, "inputGutter");
+  }
+}
+
+langSelect.addEventListener("change", () => {
+  loadExamples();
+  output.value = "";
+  errorBox.style.display = "none";
+  updateCounters();
+  // auto-format after a short delay
+  setTimeout(formatNow, 300);
+});
+
+document.getElementById("lineWidth").addEventListener("change", () => { if (debounceTimer) clearTimeout(debounceTimer); debounceTimer = setTimeout(formatNow, 400); });
+document.getElementById("indentWidth").addEventListener("change", () => { if (debounceTimer) clearTimeout(debounceTimer); debounceTimer = setTimeout(formatNow, 400); });
+document.getElementById("indentChar").addEventListener("change", () => { if (debounceTimer) clearTimeout(debounceTimer); debounceTimer = setTimeout(formatNow, 400); });
+document.getElementById("quoteStyle").addEventListener("change", () => { if (debounceTimer) clearTimeout(debounceTimer); debounceTimer = setTimeout(formatNow, 400); });
+document.getElementById("semicolons").addEventListener("change", () => { if (debounceTimer) clearTimeout(debounceTimer); debounceTimer = setTimeout(formatNow, 400); });
+document.getElementById("trailingCommas").addEventListener("change", () => { if (debounceTimer) clearTimeout(debounceTimer); debounceTimer = setTimeout(formatNow, 400); });
+
+loadLanguages();
+</script>
+</body>
+</html>
