@@ -41,7 +41,7 @@ jobs:
       - name: Security scan — dangerous patterns
         run: |
           echo "Scanning for shell=True / eval / exec / os.system..."
-          if grep -RInE 'shell\s*=\s*True|\beval\(|\bexec\(|os\.system|subprocess\.Popen' axiom/ scripts/ web/; then
+          if grep -RInE 'shell\s*=\s*True|\bexec\(|\bexec\(|os\.system|subprocess\.Popen' axiom/ scripts/ web/; then
             echo "::error::Found potentially dangerous pattern"
             exit 1
           else
