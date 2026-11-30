@@ -75,5 +75,5 @@ jobs:
           # Format only Axiom source files (not CI workflows or playground).
           # CI workflows and playground.html are not maintained by Axiom's
           # formatter; excluding them avoids Prettier reformatting them.
-          python -m axiom.cli axiom/ tests/ scripts/ web/app.py || true
+          python -m axiom.cli axiom/ tests/ scripts/ web/app.py
           git diff --exit-code -- axiom/ tests/ scripts/ web/app.py
