@@ -11,8 +11,8 @@ Covers:
 from __future__ import annotations
 
 import json
-
-import yaml
+from ruamel.yaml import YAML
+from ruamel.yaml.error import YAMLError
 
 from axiom import Axiom
 from axiom.config import Config
@@ -69,7 +69,7 @@ def test_yaml_semantic_preservation_regression():
     engine = _engine_with(YamlFormatter())
     original = "b: 2\na: 1\nc:\n  - 3\n  - 2\n  - 1\n"
     formatted = engine.format_source(original, "yaml")
-    assert yaml.safe_load(formatted) == yaml.safe_load(original)
+    assert YAML(typ="safe").load(formatted) == YAML(typ="safe").load(original)
 
 
 # ---------------------------------------------------------------- determinism

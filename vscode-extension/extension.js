@@ -43,7 +43,7 @@ class AxiomFormatter {
     const extension = LANGUAGE_EXTENSIONS[languageId] || languageId;
 
     const args = rawArgs.map((a) =>
-      a.replace("${languageId}", languageId).replace("${extension}", extension)
+      a.replace("${languageId}", languageId).replace("${extension}", extension),
     );
 
     const source = document.getText();
@@ -81,7 +81,7 @@ class AxiomFormatter {
 
         const fullRange = new vscode.Range(
           document.positionAt(0),
-          document.positionAt(source.length)
+          document.positionAt(source.length),
         );
         resolve([vscode.TextEdit.replace(fullRange, formatted)]);
       });
@@ -97,7 +97,7 @@ function activate(context) {
   const provider = new AxiomFormatter();
   const disposable = vscode.languages.registerDocumentFormattingEditProvider(
     Object.keys(LANGUAGE_EXTENSIONS),
-    provider
+    provider,
   );
   context.subscriptions.push(disposable);
 }

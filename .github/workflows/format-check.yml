@@ -1,36 +1,29 @@
 name: format-check
-
 on:
   push:
-    branches: [ main, master ]
+    branches:
+      - main
+      - master
   pull_request:
-    branches: [ main, master ]
-
+    branches:
+      - main
+      - master
 jobs:
   format-check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
       - name: Install Axiom
-        run: |
-          python -m pip install --upgrade pip
-          pip install -e .
-          pip install pytest
-
+      run: "python -m pip install --upgrade pip\npip install -e .\npip install pytest\n"
       - name: Install Node + Prettier (for web languages)
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
       - run: npm ci --no-audit --no-fund
-        working-directory: .
-
+      working-directory: .
       - name: Run Axiom format check
-        run: |
-          python -m pytest tests/
-          python -m axiom.cli --check .
+      run: "python -m pytest tests/\npython -m axiom.cli --check .\n"

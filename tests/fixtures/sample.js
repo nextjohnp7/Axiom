@@ -1,2 +1,4 @@
-const obj={a:1,b:2};
-function foo(){return obj;}
+const obj = { a: 1, b: 2 };
+function foo() {
+  return obj;
+}

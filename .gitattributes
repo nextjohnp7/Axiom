@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.md text
+*.yml text
+*.yaml text
+*.json text
+*.py text
+*.js text
+*.html text
+*.css text
+*.toml text
+.gitattributes text

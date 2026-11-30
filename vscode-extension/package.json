@@ -49,19 +49,58 @@
       }
     },
     "formatters": [
-      { "language": "json", "extension": "json" },
-      { "language": "yaml", "extension": "yaml" },
-      { "language": "yaml", "extension": "yml" },
-      { "language": "javascript", "extension": "js" },
-      { "language": "javascriptreact", "extension": "jsx" },
-      { "language": "typescript", "extension": "ts" },
-      { "language": "typescriptreact", "extension": "tsx" },
-      { "language": "css", "extension": "css" },
-      { "language": "scss", "extension": "scss" },
-      { "language": "less", "extension": "less" },
-      { "language": "html", "extension": "html" },
-      { "language": "graphql", "extension": "graphql" },
-      { "language": "vue", "extension": "vue" }
+      {
+        "language": "json",
+        "extension": "json"
+      },
+      {
+        "language": "yaml",
+        "extension": "yaml"
+      },
+      {
+        "language": "yaml",
+        "extension": "yml"
+      },
+      {
+        "language": "javascript",
+        "extension": "js"
+      },
+      {
+        "language": "javascriptreact",
+        "extension": "jsx"
+      },
+      {
+        "language": "typescript",
+        "extension": "ts"
+      },
+      {
+        "language": "typescriptreact",
+        "extension": "tsx"
+      },
+      {
+        "language": "css",
+        "extension": "css"
+      },
+      {
+        "language": "scss",
+        "extension": "scss"
+      },
+      {
+        "language": "less",
+        "extension": "less"
+      },
+      {
+        "language": "html",
+        "extension": "html"
+      },
+      {
+        "language": "graphql",
+        "extension": "graphql"
+      },
+      {
+        "language": "vue",
+        "extension": "vue"
+      }
     ]
   },
   "scripts": {
