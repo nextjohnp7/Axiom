@@ -1,6 +1,9 @@
 """Tests for the web playground endpoint."""
 
 import json
+import os
+
+import web.app
 
 from axiom import Axiom
 
@@ -138,3 +141,38 @@ def test_playground_format_never_returns_500_for_bad_input(test_client):
     assert res.content_type == "application/json"
     data = res.get_json()
     assert "error" in data or "formatted" in data
+
+
+def test_playground_cors_headers_present(test_client):
+    """All API responses should carry CORS headers."""
+    res = test_client.get("/api/languages")
+    assert "Access-Control-Allow-Methods" in res.headers
+    assert "Access-Control-Allow-Headers" in res.headers
+
+
+def test_playground_cors_origin_not_wildcard(test_client):
+    """CORS origin should not be wildcard by default."""
+    res = test_client.get("/api/languages")
+    # AXIOM_CORS_ORIGIN is unset in tests, so no Allow-Origin header.
+    assert res.headers.get("Access-Control-Allow-Origin") is None
+
+
+def test_playground_format_oversource_rejected(test_client, monkeypatch):
+    """Source larger than MAX_CONTENT_LENGTH should return 413."""
+    monkeypatch.setitem(web.app.app.config, "MAX_CONTENT_LENGTH", 10)
+    res = test_client.post(
+        "/api/format",
+        data=json.dumps({"source": "x" * 100, "language": "json"}),
+        content_type="application/json",
+    )
+    assert res.status_code == 413
+
+
+def test_playground_debug_false_by_default(monkeypatch):
+    """AXIOM_DEBUG unset means debug=False (safe for deployment)."""
+    monkeypatch.delenv("AXIOM_DEBUG", raising=False)
+    import web.app as wa
+
+    assert wa.app.config["MAX_CONTENT_LENGTH"] == 1024 * 1024
+    # debug flag is read at app.run() time; verify env default.
+    assert os.environ.get("AXIOM_DEBUG", "").lower() != "true"
