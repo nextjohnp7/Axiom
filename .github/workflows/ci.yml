@@ -24,7 +24,7 @@ jobs:
       - name: Install Axiom + test deps
         run: |
           python -m pip install --upgrade pip
-          pip install -e .[dev,playground]
+          pip install -e .[dev,playground,yaml]
 
       - name: Run test suite
         run: python -m pytest tests/ -v

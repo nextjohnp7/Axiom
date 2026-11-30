@@ -10,7 +10,7 @@ requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
-yaml = ["PyYAML>=6.0"]
+yaml = ["ruamel.yaml>=0.18", "PyYAML>=6.0"]
 dev = ["pytest>=8.0"]
 playground = ["flask>=3.0"]
 
