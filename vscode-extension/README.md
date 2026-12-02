@@ -28,7 +28,7 @@ settings.
 ## Supported languages
 
 JSON, YAML, JavaScript, TypeScript, JSX, TSX, CSS, SCSS, Less, HTML,
-GraphQL, Vue, Python.
+GraphQL, Vue, Python, Markdown.
 
 ## Configuration
 

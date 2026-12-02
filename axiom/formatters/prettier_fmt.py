@@ -41,6 +41,7 @@ class PrettierFormatter(Formatter):
         "html": "html",
         "graphql": "graphql",
         "vue": "vue",
+        "markdown": "md",
     }
 
     def __init__(self) -> None:

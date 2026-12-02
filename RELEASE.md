@@ -23,6 +23,7 @@ integration, and a web playground.
 | HTML | `.html` | Prettier 3 | `prettier` binary | requires Node.js + prettier |
 | GraphQL | `.graphql` | Prettier 3 | `prettier` binary | requires Node.js + prettier |
 | Vue | `.vue` | Prettier 3 | `prettier` binary | requires Node.js + prettier |
+| Markdown | `.md`, `.markdown` | Prettier 3 | `prettier` binary | requires Node.js + prettier |
 | Properties | `.properties` | stdlib only | — | example third-party plugin |
 | Dotenv / Env | `.env` | stdlib only | — | example third-party plugin |
 | Python | `.py` | Black 3 (binary) | `axiom[python]` | requires `black>=24.0` |

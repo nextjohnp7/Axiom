@@ -25,6 +25,7 @@ public API, VS Code extension, CI integration, and web playground.
 | HTML | `.html` | Prettier 3 | `prettier` binary |
 | GraphQL | `.graphql` | Prettier 3 | `prettier` binary |
 | Vue | `.vue` | Prettier 3 | `prettier` binary |
+| Markdown | `.md`, `.markdown` | Prettier 3 | `prettier` binary |
 | Properties | `.properties` | stdlib only | — |
 | Dotenv / Env | `.env` | stdlib only | — |
 | Python | `.py` | Black 3 (binary) | `axiom[python]` |

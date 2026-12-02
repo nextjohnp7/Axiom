@@ -16,6 +16,7 @@ const LANGUAGE_EXTENSIONS = {
   graphql: "graphql",
   vue: "vue",
   python: "py",
+  markdown: "md",
 };
 
 const REQUIRED_ARGS = ["--stdin", "--language"];
