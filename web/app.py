@@ -98,14 +98,17 @@ def format_endpoint():
     # Reject sources larger than the configured limit (defense in depth;
     # Flask also rejects oversized request bodies with 413).
     if len(source) > app.config["MAX_CONTENT_LENGTH"]:
-        return _cors_headers(
-            jsonify(
-                {
-                    "formatted": None,
-                    "error": f"Source exceeds {app.config['MAX_CONTENT_LENGTH']} bytes",
-                }
-            )
-        ), 413
+        return (
+            _cors_headers(
+                jsonify(
+                    {
+                        "formatted": None,
+                        "error": f"Source exceeds {app.config['MAX_CONTENT_LENGTH']} bytes",
+                    }
+                )
+            ),
+            413,
+        )
 
     try:
         config = Config.from_dict(config_data) if config_data else axiom.config
@@ -114,13 +117,22 @@ def format_endpoint():
         return _cors_headers(jsonify({"formatted": formatted, "error": None}))
     except ConfigError as exc:
         # Invalid config values (type/range) -> 400 with a clear message.
-        return _cors_headers(jsonify({"formatted": None, "error": exc.message})), 400
+        return (
+            _cors_headers(jsonify({"formatted": None, "error": exc.message})),
+            400,
+        )
     except FormatterError as exc:
-        return _cors_headers(jsonify({"formatted": None, "error": str(exc)})), 400
+        return (
+            _cors_headers(jsonify({"formatted": None, "error": str(exc)})),
+            400,
+        )
     except Exception as exc:  # noqa: BLE001 — playground must never crash
-        return _cors_headers(
-            jsonify({"formatted": None, "error": f"Unexpected error: {exc}"})
-        ), 500
+        return (
+            _cors_headers(
+                jsonify({"formatted": None, "error": f"Unexpected error: {exc}"})
+            ),
+            500,
+        )
 
 
 if __name__ == "__main__":
