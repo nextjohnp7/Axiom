@@ -8,23 +8,30 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12"]
+        os: [ ubuntu-latest, windows-latest, macos-latest ]
+        python-version: [ "3.10", "3.11", "3.12" ]
     steps:
       - uses: actions/checkout@v4
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install Axiom + test deps
+      - name: Install Axiom + all extras
         run: |
           python -m pip install --upgrade pip
-          pip install -e .
-          pip install pytest flask ruamel.yaml
-      - name: Run test suite
-        run: python -m pytest tests/ -v
+          pip install -e ".[dev,yaml,python,playground]"
+          pip install ruamel.yaml pytest-cov
+      - name: Run test suite with coverage
+        run: |
+          python -m pytest tests/ -q --cov=axiom --cov=web --cov-report=term --cov-fail-under=85
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          fail_ci_if_error: false
 
   lint:
     runs-on: ubuntu-latest
@@ -34,11 +41,24 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install Axiom + dev deps
+      - name: Install Axiom + dev
         run: |
           python -m pip install --upgrade pip
-          pip install -e .[dev]
-      - name: Security scan — dangerous patterns
+          pip install -e ".[dev]"
+      - name: Run ruff on all Python source
+        run: python -m ruff check axiom/ tests/ scripts/ web/app.py
+      - name: Run ruff format check
+        run: python -m ruff format --check axiom/ tests/ scripts/ web/app.py
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Scan for dangerous patterns in source
         run: |
           echo "Scanning for shell=True / eval / exec / os.system..."
           if grep -RInE 'shell\s*=\s*True|\beval\(|\bexec\(|os\.system|subprocess\.Popen' axiom/ scripts/ web/; then
@@ -47,10 +67,38 @@ jobs:
           else
             echo "No dangerous patterns found."
           fi
-      - name: Verify package builds
+      - name: Install dependency scanner
         run: |
-          pip install build
+          python -m pip install --upgrade pip
+          pip install pip-audit
+      - name: Dependency vulnerability scan
+        run: pip-audit --desc
+
+  package-metadata:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install build + twine
+        run: |
+          python -m pip install --upgrade pip build twine
+      - name: Build and verify package metadata
+        run: |
           python -m build
+          python -m twine check dist/*
+      - name: Validate workflow YAML
+        run: |
+          python -m pip install --upgrade pyyaml
+          python - <<'EOF'
+          import pathlib
+          import yaml
+          for wf in pathlib.Path(".github/workflows").glob("*.yml"):
+              yaml.safe_load(wf.read_text(encoding="utf-8"))
+          print("All workflow YAML valid")
+          EOF
 
   format-check:
     runs-on: ubuntu-latest
@@ -63,17 +111,13 @@ jobs:
       - name: Install Axiom
         run: |
           python -m pip install --upgrade pip
-          pip install -e .[yaml]
+          pip install -e ".[yaml]"
       - name: Install Node + Prettier (for web languages)
         uses: actions/setup-node@v4
         with:
           node-version: "20"
       - run: npm ci --no-audit --no-fund
-        working-directory: .
       - name: Run Axiom format check
         run: |
-          # Format only Axiom source files (not CI workflows or playground).
-          # CI workflows and playground.html are not maintained by Axiom's
-          # formatter; excluding them avoids Prettier reformatting them.
           python -m axiom.cli axiom/ tests/ scripts/ web/app.py
           git diff --exit-code -- axiom/ tests/ scripts/ web/app.py

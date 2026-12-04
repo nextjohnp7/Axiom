@@ -17,7 +17,13 @@ import subprocess
 from collections.abc import Iterable
 
 from ..config import Config
-from ..errors import FormattingError, ParseError, UnsupportedLanguageError
+from ..errors import (
+    ExecutableNotFoundError,
+    FormatterTimeoutError,
+    FormattingError,
+    ParseError,
+    UnsupportedLanguageError,
+)
 from .base import Formatter
 
 #: Maximum seconds to wait for Black to format a single file.
@@ -65,10 +71,11 @@ class BlackFormatter(Formatter):
 
     def format(self, source: str, config: Config, language: str | None = None) -> str:
         if not self._binary:
-            raise UnsupportedLanguageError(
+            raise ExecutableNotFoundError(
                 "Black is not installed. Install it with "
                 "`pip install axiom[python]` or set BLACK_BIN to the black "
-                "executable."
+                "executable.",
+                recovery="`pip install axiom[python]` or set BLACK_BIN.",
             )
 
         # Black reads from stdin when given "-" as the file argument.
@@ -93,13 +100,15 @@ class BlackFormatter(Formatter):
                 timeout=BLACK_TIMEOUT_SECONDS,
             )
         except FileNotFoundError as exc:
-            raise UnsupportedLanguageError(
-                f"Black binary not found: {self._binary}"
+            raise ExecutableNotFoundError(
+                f"Black binary not found: {self._binary}",
+                recovery="`pip install axiom[python]` or set BLACK_BIN.",
             ) from exc
         except subprocess.TimeoutExpired as exc:
-            raise FormattingError(
+            raise FormatterTimeoutError(
                 f"Black timed out after {BLACK_TIMEOUT_SECONDS}s "
-                f"formatting {language or 'python'} source"
+                f"formatting {language or 'python'} source",
+                recovery="Use a smaller file or increase BLACK_TIMEOUT_SECONDS.",
             ) from exc
 
         if result.returncode != 0:

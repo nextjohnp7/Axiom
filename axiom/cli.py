@@ -8,9 +8,33 @@ from pathlib import Path
 
 from .config import Config
 from .core import Engine
-from .errors import FormatterError, UnsupportedLanguageError
+from .errors import (
+    ConfigError,
+    ExecutableNotFoundError,
+    FormatterError,
+    FormatterTimeoutError,
+    ParseError,
+    UnsupportedLanguageError,
+)
 from .formatters.registry import Registry
 from .plugins.manager import PluginManager, default_registry
+
+#: Recovery hints keyed by formatter name / language.
+_RECOVERY_HINTS: dict[str, str] = {
+    "prettier": (
+        "Prettier is not installed. Install it with "
+        "`npm install --save-dev prettier` or set PRETTIER_BIN to the "
+        "prettier executable."
+    ),
+    "python": (
+        "Black is not installed. Install it with "
+        "`pip install axiom[python]` or set BLACK_BIN to the black executable."
+    ),
+    "yaml": (
+        "ruamel.yaml is not installed. Install it with "
+        "`pip install axiom[yaml]`."
+    ),
+}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -37,11 +61,52 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _format_error(exc: Exception, target: str | None = None) -> str:
+    """Build a user-facing error message with a recovery hint when available."""
+    prefix = f"{target}: " if target else ""
+    if isinstance(exc, FileNotFoundError):
+        return f"{prefix}file not found."
+    if isinstance(exc, ConfigError):
+        return f"{prefix}invalid configuration: {exc.message}"
+    if isinstance(exc, ExecutableNotFoundError):
+        return f"{prefix}{exc.message}"
+    if isinstance(exc, UnsupportedLanguageError):
+        hint = _recovery_for(exc)
+        return f"{prefix}{exc.message}" + (f" {hint}" if hint else "")
+    if isinstance(exc, ParseError):
+        return f"{prefix}invalid syntax: {exc.message}"
+    if isinstance(exc, FormatterTimeoutError):
+        return f"{prefix}formatter timed out: {exc.message}"
+    if isinstance(exc, FormatterError):
+        return f"{prefix}{exc.message}"
+    return f"{prefix}{exc}"
+
+
+def _recovery_for(exc: UnsupportedLanguageError) -> str | None:
+    """Best-effort recovery hint for a missing/unsupported formatter."""
+    message = str(exc).lower()
+    for key, hint in _RECOVERY_HINTS.items():
+        if key in message:
+            return hint
+    if "pip install axiom" in message:
+        return "Install the matching extra, e.g. `pip install axiom[yaml]`."
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    config = Config.load(args.config)
+    # Config load can raise ConfigError for an invalid JSON config file.
+    try:
+        config = Config.load(args.config)
+    except ConfigError as exc:
+        print(f"error: invalid config {args.config}: {exc.message}", file=sys.stderr)
+        return 1
+    except (OSError, ValueError) as exc:
+        print(f"error: cannot read config {args.config}: {exc}", file=sys.stderr)
+        return 1
+
     registry: Registry
     manager: PluginManager
     registry, manager = default_registry()
@@ -60,7 +125,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             print(engine.format_source(source, args.language), end="")
         except FormatterError as exc:
-            print(f"error: {exc}", file=sys.stderr)
+            print(f"error: {_format_error(exc)}", file=sys.stderr)
             return 1
         return 0
 
@@ -105,10 +170,37 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 engine.write_file(target)
                 print(f"formatted: {target}")
-        except UnsupportedLanguageError:  # noqa: PERF203 — intentional: skip and continue
-            continue
+        except FileNotFoundError as exc:
+            print(f"error: {target}: file not found.", file=sys.stderr)
+            exit_code = 1
+        except ConfigError as exc:
+            print(
+                f"error: {target}: invalid configuration: {exc.message}",
+                file=sys.stderr,
+            )
+            exit_code = 1
+        except ExecutableNotFoundError as exc:
+            print(f"error: {target}: {exc.message}", file=sys.stderr)
+            exit_code = 1
+        except UnsupportedLanguageError as exc:
+            hint = _recovery_for(exc)
+            print(
+                f"error: {target}: {exc.message}"
+                + (f" {hint}" if hint else ""),
+                file=sys.stderr,
+            )
+            exit_code = 1
+        except ParseError as exc:
+            print(f"error: {target}: invalid syntax: {exc.message}", file=sys.stderr)
+            exit_code = 1
+        except FormatterTimeoutError as exc:
+            print(
+                f"error: {target}: formatter timed out: {exc.message}",
+                file=sys.stderr,
+            )
+            exit_code = 1
         except FormatterError as exc:
-            print(f"error: {target}: {exc}", file=sys.stderr)
+            print(f"error: {target}: {exc.message}", file=sys.stderr)
             exit_code = 1
         except OSError as exc:
             print(f"error: {target}: {exc}", file=sys.stderr)

@@ -78,7 +78,40 @@ All dependencies are actively maintained and use permissive licenses (MIT / ISC 
 
 ## Test status
 
-45 passed, 1 skipped (entry-point test skipped when package not installed).
+52 tests passing in the core suite (entry-point test skipped when the package
+is not installed). Core suite covers JSON, YAML, Prettier/web languages,
+Python/Black, CLI, public API, plugin system, and the web playground.
+
+## Supported extras (v0.1.0)
+
+| Extra | Purpose | Package |
+|-------|---------|---------|
+| `axiom[yaml]` | YAML formatting (comment-preserving) | `ruamel.yaml>=0.18` |
+| `axiom[python]` | Python formatting | `black>=24.0` |
+| `axiom[playground]` | Web playground | `flask>=3.0` |
+| `axiom[dev]` | Testing + linting | `pytest>=8.0`, `ruff>=0.8.0` |
+
+Web languages (JavaScript, TypeScript, CSS, HTML, Vue, GraphQL, Markdown)
+require the `prettier` binary: `npm install --save-dev prettier` or set
+`PRETTIER_BIN`.
+
+## Release process
+
+A release is cut by pushing a Git tag matching `v*`:
+
+1. **Tag** — create and push an annotated tag, e.g.
+   `git tag -a v0.1.0 -m "Release v0.1.0" && git push origin v0.1.0`.
+2. **Build** — the CI `release` workflow builds wheel + sdist with
+   `python -m build` and verifies package metadata.
+3. **Publish** — artifacts are published to PyPI (TestPyPI on tag push,
+   PyPI on manual release) via `pypa/gh-action-pypi-publish`.
+4. **Verify installation** — CI installs the built wheel from the package
+   index in a clean environment and runs:
+   - `pip install axiom` (core only) — imports without Black, ruamel.yaml,
+     or Flask.
+   - `pip install "axiom[yaml,python,playground,dev]"` — all extras.
+   - `axiom --list-languages` and `axiom file.json` console-script smoke test.
+   - `python -m pytest` on the installed package.
 
 ## Next steps (post-v0.1.0)
 

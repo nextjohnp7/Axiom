@@ -12,7 +12,7 @@ dependencies = []
 [project.optional-dependencies]
 yaml = ["ruamel.yaml>=0.18", "PyYAML>=6.0"]
 python = ["black>=24.0"]
-dev = ["pytest>=8.0", "ruff>=0.8.0"]
+dev = ["pytest>=8.0", "pytest-cov>=4.0", "ruff>=0.8.0"]
 playground = ["flask>=3.0"]
 
 [project.scripts]

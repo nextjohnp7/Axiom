@@ -102,9 +102,47 @@ Axiom uses a JSON config file. Pass it with `--config`:
 }
 ```
 
-Not every option applies to every formatter. Black, for example, ignores
-quote style and trailing commas (Black decides those by design). JSON
-only uses `indent_width`.
+### Supported options
+
+Not every option applies to every formatter. Invalid values are rejected with
+a clear error (never silently coerced).
+
+| Option | Values | JSON | YAML | Prettier | Black/Python | Properties |
+|--------|--------|------|------|----------|--------------|------------|
+| `line_width` | int 10–500 | — | — | ✅ | ✅ (line-length) | — |
+| `indent_width` | int 1–16 | ✅ | ✅ | ✅ | ✅ | — |
+| `indent_char` | `" "` or `"\t"` | — | — | ✅ | — (spaces only) | — |
+| `quote_style` | `"double"` or `"single"` | — | — | ✅ | — | — |
+| `semicolons` | boolean | — | — | ✅ | — | — |
+| `trailing_commas` | `"none"`, `"es5"`, `"all"` | — | — | ✅ | — | — |
+| `preserve_comments` | boolean | ✅ | ✅ | ✅ | — | ✅ |
+
+Black ignores `quote_style` and `trailing_commas` by design (Black decides
+those). Black also does not support tabs (`indent_char`).
+
+### Validation
+
+`line_width` must be an integer in `[10, 500]`, `indent_width` in `[1, 16]`,
+`indent_char` must be `" "` or `"\t"`, `quote_style` must be `"double"` or
+`"single"`, `trailing_commas` must be `"none"`, `"es5"` or `"all"`, and
+`semicolons`/`preserve_comments` must be booleans. Passing an invalid value
+raises `axiom.ConfigError` with a recovery hint.
+
+### Error handling & recovery
+
+Axiom distinguishes missing files, unsupported languages, missing external
+binaries, timeouts, and invalid syntax. The CLI prints actionable recovery
+steps, for example:
+
+- `error: file.js: Prettier is not installed. ... Install it with
+  \`npm install --save-dev prettier\` or set PRETTIER_BIN.`
+- `error: file.py: Black is not installed. ... Install it with
+  \`pip install axiom[python]\` or set BLACK_BIN.`
+- `error: file.yaml: Invalid YAML: ...`
+- `error: file.json: invalid syntax: ...`
+
+`check_file` returns `False` only for a real formatting difference; parse
+errors are raised as `axiom.ParseError` and are never masked as "unformatted".
 
 ## Plugin architecture
 
@@ -130,8 +168,8 @@ See `PLUGINS.md` for the plugin development guide, and
 
 ## Test status
 
-45 tests passing, 1 skipped (entry-point test skipped when package not
-installed). Run with:
+52 tests passing in the core suite (entry-point test skipped when the package
+is not installed). Run with:
 
 ```bash
 pip install -e ".[dev]"

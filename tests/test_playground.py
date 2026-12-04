@@ -246,3 +246,26 @@ def test_playground_config_indent_width_range(test_client):
         content_type="application/json",
     )
     assert res.status_code == 200
+
+
+def test_playground_health_endpoint(test_client):
+    res = test_client.get("/api/health")
+    assert res.status_code == 200
+    data = res.get_json()
+    assert data["status"] == "ok"
+    assert "version" in data
+
+
+def test_playground_rate_limiting(test_client, monkeypatch):
+    import web.app as wa
+
+    monkeypatch.setattr(wa, "_RATE_LIMIT_MAX_REQUESTS", 0)
+    wa._rate_limit_state.clear()
+    res = test_client.post(
+        "/api/format",
+        data=json.dumps({"source": '{"a":1}', "language": "json"}),
+        content_type="application/json",
+    )
+    assert res.status_code == 429
+    data = res.get_json()
+    assert "rate limit" in data["error"].lower()

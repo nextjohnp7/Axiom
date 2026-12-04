@@ -7,11 +7,15 @@ same Axiom API as the CLI, guaranteeing identical results.
 from __future__ import annotations
 
 import os
+import time
+from collections import defaultdict
+from threading import Lock
 
 from flask import Flask, Response, jsonify, request, send_from_directory
 
 from axiom.api import Axiom
-from axiom.errors import FormatterError
+from axiom.config import Config
+from axiom.errors import ConfigError, FormatterError
 
 app = Flask(__name__, static_folder="static", static_url_path="/static")
 axiom = Axiom()
@@ -23,6 +27,25 @@ app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
 #: Allowed CORS origins. "" means same-origin only; set via AXIOM_CORS_ORIGIN
 #: environment variable for deployment.
 CORS_ORIGIN = os.environ.get("AXIOM_CORS_ORIGIN", "")
+
+#: Simple in-memory rate limiter: {ip: [timestamps]}.
+#: Suitable for single-instance deployment; use Redis for multi-instance.
+_RATE_LIMIT_WINDOW_SECONDS = 60
+_RATE_LIMIT_MAX_REQUESTS = 60
+_rate_limit_state: dict[str, list[float]] = defaultdict(list)
+_rate_limit_lock = Lock()
+
+
+def _is_rate_limited(ip: str) -> bool:
+    now = time.time()
+    with _rate_limit_lock:
+        timestamps = _rate_limit_state[ip]
+        # Drop timestamps outside the window.
+        _rate_limit_state[ip] = [t for t in timestamps if now - t < _RATE_LIMIT_WINDOW_SECONDS]
+        if len(_rate_limit_state[ip]) >= _RATE_LIMIT_MAX_REQUESTS:
+            return True
+        _rate_limit_state[ip].append(now)
+        return False
 
 
 def _cors_headers(response: Response) -> Response:
@@ -48,8 +71,23 @@ def config_defaults():
     return _cors_headers(jsonify(axiom.config.to_dict()))
 
 
+@app.get("/api/health")
+def health():
+    """Health endpoint for load balancers / uptime checks."""
+    return _cors_headers(
+        jsonify({"status": "ok", "version": "0.1.0", "languages": len(axiom.languages)})
+    )
+
+
 @app.post("/api/format")
 def format_endpoint():
+    # Simple rate limiting to protect against abuse.
+    client_ip = request.remote_addr or "unknown"
+    if _is_rate_limited(client_ip):
+        return _cors_headers(
+            jsonify({"formatted": None, "error": "rate limit exceeded"})
+        ), 429
+
     payload = request.get_json(silent=True) or {}
     source = payload.get("source", "")
     language = payload.get("language", "json")
@@ -67,36 +105,18 @@ def format_endpoint():
             )
         ), 413
 
-    config_data = payload.get("config", {})
-    config = (
-        Axiom().config.__class__.from_dict(config_data) if config_data else axiom.config
-    )
-
-    # Validate config ranges to prevent extreme values.
-    if config.line_width < 10 or config.line_width > 500:
-        return _cors_headers(
-            jsonify(
-                {
-                    "formatted": None,
-                    "error": "line_width must be between 10 and 500",
-                }
-            )
-        ), 400
-    if config.indent_width < 1 or config.indent_width > 16:
-        return _cors_headers(
-            jsonify(
-                {
-                    "formatted": None,
-                    "error": "indent_width must be between 1 and 16",
-                }
-            )
-        ), 400
-
-    engine_axiom = Axiom(config=config)
-
     try:
+        config = (
+            Config.from_dict(config_data) if config_data else axiom.config
+        )
+        engine_axiom = Axiom(config=config)
         formatted = engine_axiom.format_string(source, language)
         return _cors_headers(jsonify({"formatted": formatted, "error": None}))
+    except ConfigError as exc:
+        # Invalid config values (type/range) -> 400 with a clear message.
+        return _cors_headers(
+            jsonify({"formatted": None, "error": exc.message})
+        ), 400
     except FormatterError as exc:
         return _cors_headers(jsonify({"formatted": None, "error": str(exc)})), 400
     except Exception as exc:  # noqa: BLE001 — playground must never crash

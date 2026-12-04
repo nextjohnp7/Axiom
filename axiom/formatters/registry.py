@@ -14,21 +14,44 @@ class Registry:
 
     Plugins register a Formatter instance; the core engine never imports
     language-specific formatters directly.
+
+    Conflicts (two different formatters claiming the same extension or
+    language) are recorded in ``conflicts`` so callers can detect unexpected
+    fallback behaviour rather than silently letting the last registration win.
     """
 
     def __init__(self) -> None:
         self._by_extension: dict[str, Formatter] = {}
         self._by_language: dict[str, Formatter] = {}
         self._ext_to_language: dict[str, str] = {}
+        self._conflicts: list[str] = []
+
+    @property
+    def conflicts(self) -> list[str]:
+        """Human-readable descriptions of extension/language conflicts."""
+        return list(self._conflicts)
 
     def register(self, formatter: Formatter) -> None:
         for ext in formatter.extensions:
             key = ext.lower()
+            existing = self._by_extension.get(key)
+            if existing is not None and existing is not formatter:
+                self._conflicts.append(
+                    f"extension .{ext}: {existing.name!r} and {formatter.name!r} "
+                    f"both claim it (last registration wins)"
+                )
             self._by_extension[key] = formatter
             # Record the correct language for each extension.
             self._ext_to_language[key] = formatter.extension_language(ext)
         for lang in formatter.languages:
-            self._by_language[lang.lower()] = formatter
+            key = lang.lower()
+            existing = self._by_language.get(key)
+            if existing is not None and existing is not formatter:
+                self._conflicts.append(
+                    f"language {lang}: {existing.name!r} and {formatter.name!r} "
+                    f"both claim it (last registration wins)"
+                )
+            self._by_language[key] = formatter
 
     def language_for_extension(self, ext: str) -> str | None:
         """Return the primary language registered for an extension."""

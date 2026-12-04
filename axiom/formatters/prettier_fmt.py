@@ -16,6 +16,8 @@ from pathlib import Path
 
 from ..config import Config
 from ..errors import (
+    ExecutableNotFoundError,
+    FormatterTimeoutError,
     FormattingError,
     ParseError,
     UnsupportedLanguageError,
@@ -103,10 +105,11 @@ class PrettierFormatter(Formatter):
 
     def format(self, source: str, config: Config, language: str | None = None) -> str:
         if not self._binary:
-            raise UnsupportedLanguageError(
+            raise ExecutableNotFoundError(
                 "Prettier is not installed. Install it with "
                 "`npm install --save-dev prettier` or set PRETTIER_BIN to the "
-                "prettier executable."
+                "prettier executable.",
+                recovery="`npm install --save-dev prettier` or set PRETTIER_BIN.",
             )
 
         if self._use_npx:
@@ -156,13 +159,15 @@ class PrettierFormatter(Formatter):
                 args, capture_output=True, text=True, timeout=PRETTIER_TIMEOUT_SECONDS
             )
         except FileNotFoundError as exc:
-            raise UnsupportedLanguageError(
-                f"Prettier binary not found: {self._binary}"
+            raise ExecutableNotFoundError(
+                f"Prettier binary not found: {self._binary}",
+                recovery="`npm install --save-dev prettier` or set PRETTIER_BIN.",
             ) from exc
         except subprocess.TimeoutExpired as exc:
-            raise FormattingError(
+            raise FormatterTimeoutError(
                 f"Prettier timed out after {PRETTIER_TIMEOUT_SECONDS}s "
-                f"formatting {language or 'unknown'} source"
+                f"formatting {language or 'unknown'} source",
+                recovery="Use a smaller file or increase PRETTIER_TIMEOUT_SECONDS.",
             ) from exc
         finally:
             if tmp_path is not None:
