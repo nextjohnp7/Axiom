@@ -215,7 +215,9 @@ def test_json_format_and_stdin(tmp_path):
     assert engine.check_file(str(p)) is True
 
 
-@pytest.mark.skipif(not _binary_available("prettier"), reason="prettier not available")
+@pytest.mark.skipif(
+    not _binary_available("prettier"), reason="prettier not available"
+)
 def test_prettier_format_real_environment():
     engine = _engine()
     from axiom.formatters.prettier_fmt import PrettierFormatter

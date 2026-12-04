@@ -25,7 +25,9 @@ def test_playground_config_defaults_endpoint(test_client):
 def test_playground_format_json(test_client):
     res = test_client.post(
         "/api/format",
-        data=json.dumps({"source": '{"a":1}', "language": "json", "config": {}}),
+        data=json.dumps(
+            {"source": '{"a":1}', "language": "json", "config": {}}
+        ),
         content_type="application/json",
     )
     assert res.status_code == 200
@@ -37,7 +39,9 @@ def test_playground_format_json(test_client):
 def test_playground_format_invalid(test_client):
     res = test_client.post(
         "/api/format",
-        data=json.dumps({"source": "{not json", "language": "json", "config": {}}),
+        data=json.dumps(
+            {"source": "{not json", "language": "json", "config": {}}
+        ),
         content_type="application/json",
     )
     assert res.status_code == 400
@@ -183,7 +187,11 @@ def test_playground_config_line_width_range(test_client):
     res = test_client.post(
         "/api/format",
         data=json.dumps(
-            {"source": '{"a":1}', "language": "json", "config": {"line_width": 5}}
+            {
+                "source": '{"a":1}',
+                "language": "json",
+                "config": {"line_width": 5},
+            }
         ),
         content_type="application/json",
     )
@@ -194,7 +202,11 @@ def test_playground_config_line_width_range(test_client):
     res = test_client.post(
         "/api/format",
         data=json.dumps(
-            {"source": '{"a":1}', "language": "json", "config": {"line_width": 999}}
+            {
+                "source": '{"a":1}',
+                "language": "json",
+                "config": {"line_width": 999},
+            }
         ),
         content_type="application/json",
     )
@@ -206,7 +218,11 @@ def test_playground_config_line_width_range(test_client):
     res = test_client.post(
         "/api/format",
         data=json.dumps(
-            {"source": '{"a":1}', "language": "json", "config": {"line_width": 80}}
+            {
+                "source": '{"a":1}',
+                "language": "json",
+                "config": {"line_width": 80},
+            }
         ),
         content_type="application/json",
     )
@@ -218,7 +234,11 @@ def test_playground_config_indent_width_range(test_client):
     res = test_client.post(
         "/api/format",
         data=json.dumps(
-            {"source": '{"a":1}', "language": "json", "config": {"indent_width": 0}}
+            {
+                "source": '{"a":1}',
+                "language": "json",
+                "config": {"indent_width": 0},
+            }
         ),
         content_type="application/json",
     )
@@ -229,7 +249,11 @@ def test_playground_config_indent_width_range(test_client):
     res = test_client.post(
         "/api/format",
         data=json.dumps(
-            {"source": '{"a":1}', "language": "json", "config": {"indent_width": 99}}
+            {
+                "source": '{"a":1}',
+                "language": "json",
+                "config": {"indent_width": 99},
+            }
         ),
         content_type="application/json",
     )
@@ -241,7 +265,11 @@ def test_playground_config_indent_width_range(test_client):
     res = test_client.post(
         "/api/format",
         data=json.dumps(
-            {"source": '{"a":1}', "language": "json", "config": {"indent_width": 2}}
+            {
+                "source": '{"a":1}',
+                "language": "json",
+                "config": {"indent_width": 2},
+            }
         ),
         content_type="application/json",
     )

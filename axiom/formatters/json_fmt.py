@@ -21,7 +21,9 @@ class JsonFormatter(Formatter):
     def languages(self) -> Iterable[str]:
         return ("json",)
 
-    def format(self, source: str, config: Config, language: str | None = None) -> str:
+    def format(
+        self, source: str, config: Config, language: str | None = None
+    ) -> str:
         try:
             parsed = json.loads(source)
         except json.JSONDecodeError as exc:

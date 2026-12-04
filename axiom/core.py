@@ -57,7 +57,9 @@ class Engine:
             raise FileNotFoundError(f"File not found: {path}")
         source = p.read_text(encoding="utf-8")
         formatter = self.registry.get_for_file(str(p))
-        language = self.registry.language_for_extension(p.suffix.lstrip(".").lower())
+        language = self.registry.language_for_extension(
+            p.suffix.lstrip(".").lower()
+        )
         if language is None:
             raise UnsupportedLanguageError(
                 f"No formatter registered for extension .{p.suffix.lstrip('.').lower()} ({path})"

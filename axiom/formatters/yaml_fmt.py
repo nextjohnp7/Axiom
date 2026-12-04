@@ -21,7 +21,9 @@ class YamlFormatter(Formatter):
     def languages(self) -> Iterable[str]:
         return ("yaml", "yml")
 
-    def format(self, source: str, config: Config, language: str | None = None) -> str:
+    def format(
+        self, source: str, config: Config, language: str | None = None
+    ) -> str:
         # Lazy import: ruamel.yaml is an optional dependency.
         try:
             from ruamel.yaml import YAML
