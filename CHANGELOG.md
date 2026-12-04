@@ -35,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   unsupported language, missing binary (install extra / set PRETTIER_BIN /
   BLACK_BIN), timeout, invalid syntax, and invalid config
 - `web/app.py`: playground catches `ConfigError` and returns 400 instead of 500
-- `README.md`, `RELEASE.md`: test status (52 passing), supported extras,
+- `README.md`, `RELEASE.md`: test status (129 passing), supported extras,
   per-formatter config options, validation rules, error recovery, release
   process (tag → build → publish → verify installation)
 
@@ -51,11 +51,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Core formatting engine with non-destructive, idempotent, semantically-preserving guarantees
 - JSON formatter (stdlib `json`)
 - YAML formatter (ruamel.yaml, comment-preserving)
-- Prettier 3 wrapper for JavaScript/TypeScript/CSS/HTML/Vue/GraphQL
+- Prettier 3 wrapper for JavaScript/TypeScript/CSS/HTML/Vue/GraphQL/Markdown
 - CLI: format/check/stdin/list-languages
 - Public API: `Axiom` class with `format_string`/`format_file`/`check_file`/`write_file`
 - Plugin architecture: `Registry`, `PluginManager`, entry points (`axiom.formatters`), example Properties plugin
 - VS Code extension (`vscode-extension/`)
 - GitHub Actions CI (`test`, `lint`, `format-check` jobs)
 - Web playground (Flask backend + Prism.js frontend)
-- 45 tests, 1 skipped
+- 129 tests, 2 skipped

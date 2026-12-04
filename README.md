@@ -168,8 +168,8 @@ See `PLUGINS.md` for the plugin development guide, and
 
 ## Test status
 
-52 tests passing in the core suite (entry-point test skipped when the package
-is not installed). Run with:
+129 tests passing in the core suite (2 skipped when the package is not installed).
+Run with:
 
 ```bash
 pip install -e ".[dev]"

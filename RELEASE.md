@@ -78,7 +78,7 @@ All dependencies are actively maintained and use permissive licenses (MIT / ISC 
 
 ## Test status
 
-52 tests passing in the core suite (entry-point test skipped when the package
+129 tests passing in the core suite (entry-point test skipped when the package
 is not installed). Core suite covers JSON, YAML, Prettier/web languages,
 Python/Black, CLI, public API, plugin system, and the web playground.
 
@@ -115,7 +115,7 @@ A release is cut by pushing a Git tag matching `v*`:
 
 ## Next steps (post-v0.1.0)
 
-- Markdown language support
+- TOML language support
 - Performance optimization for very large files (>1 MB)
 - Editor integrations beyond VS Code (language server protocol)
-- Additional example plugins (TOML, Markdown)
+- Additional example plugins (Markdown)
