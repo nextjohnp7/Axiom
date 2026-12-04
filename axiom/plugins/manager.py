@@ -193,6 +193,7 @@ def default_registry() -> tuple[Registry, PluginManager]:
     """
     from ..formatters.json_fmt import JsonFormatter
     from ..formatters.prettier_fmt import PrettierFormatter
+    from ..formatters.python_fmt import BlackFormatter
     from ..formatters.yaml_fmt import YamlFormatter
 
     registry = Registry()
@@ -203,6 +204,7 @@ def default_registry() -> tuple[Registry, PluginManager]:
     manager.register(JsonFormatter(), source="builtin:json")
     manager.register(YamlFormatter(), source="builtin:yaml")
     manager.register(PrettierFormatter(), source="builtin:prettier")
+    manager.register(BlackFormatter(), source="builtin:python")
 
     # Third-party plugins via entry points (e.g. properties/dotenv).
     manager.load_entry_points(group="axiom.formatters")

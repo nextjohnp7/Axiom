@@ -60,7 +60,9 @@ def _cors_headers(response: Response) -> Response:
 
 @app.get("/")
 def index():
-    return _cors_headers(send_from_directory(app.static_folder, "playground.html"))
+    return _cors_headers(
+        send_from_directory(app.static_folder, "playground.html")
+    )
 
 
 @app.get("/api/languages")
@@ -77,7 +79,13 @@ def config_defaults():
 def health():
     """Health endpoint for load balancers / uptime checks."""
     return _cors_headers(
-        jsonify({"status": "ok", "version": "0.1.0", "languages": len(axiom.languages)})
+        jsonify(
+            {
+                "status": "ok",
+                "version": "0.1.0",
+                "languages": len(axiom.languages),
+            }
+        )
     )
 
 
@@ -86,9 +94,12 @@ def format_endpoint():
     # Simple rate limiting to protect against abuse.
     client_ip = request.remote_addr or "unknown"
     if _is_rate_limited(client_ip):
-        return _cors_headers(
-            jsonify({"formatted": None, "error": "rate limit exceeded"})
-        ), 429
+        return (
+            _cors_headers(
+                jsonify({"formatted": None, "error": "rate limit exceeded"})
+            ),
+            429,
+        )
 
     payload = request.get_json(silent=True) or {}
     source = payload.get("source", "")
@@ -129,7 +140,9 @@ def format_endpoint():
     except Exception as exc:  # noqa: BLE001 — playground must never crash
         return (
             _cors_headers(
-                jsonify({"formatted": None, "error": f"Unexpected error: {exc}"})
+                jsonify(
+                    {"formatted": None, "error": f"Unexpected error: {exc}"}
+                )
             ),
             500,
         )
