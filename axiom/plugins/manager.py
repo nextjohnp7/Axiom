@@ -71,7 +71,9 @@ class PluginManager:
         try:
             entry_points = metadata.entry_points(group=group)
         except TypeError:  # older importlib.metadata: .select() not available
-            entry_points = [ep for ep in metadata.entry_points() if ep.group == group]
+            entry_points = [
+                ep for ep in metadata.entry_points() if ep.group == group
+            ]
 
         for ep in entry_points:
             source = f"entry-point:{ep.name}"
@@ -138,7 +140,9 @@ class PluginManager:
 
     @staticmethod
     def _import_file(path: Path) -> ModuleType:
-        spec = importlib.util.spec_from_file_location(f"axiom_plugin_{path.stem}", path)
+        spec = importlib.util.spec_from_file_location(
+            f"axiom_plugin_{path.stem}", path
+        )
         if spec is None or spec.loader is None:
             raise PluginError(f"cannot load spec for {path}")
         module = importlib.util.module_from_spec(spec)

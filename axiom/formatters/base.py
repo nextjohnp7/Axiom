@@ -41,7 +41,9 @@ class Formatter(ABC):
         return self.languages[0] if self.languages else ext
 
     @abstractmethod
-    def format(self, source: str, config: Config, language: str | None = None) -> str:
+    def format(
+        self, source: str, config: Config, language: str | None = None
+    ) -> str:
         """Return formatted source. Raises ParseError/FormattingError on failure.
 
         ``language`` is optional and helps multi-language formatters (e.g.

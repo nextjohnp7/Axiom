@@ -35,7 +35,9 @@ def test_load_entry_points_loads_properties_plugin():
             eps = metadata.entry_points(group="axiom.formatters")
         except TypeError:
             eps = [
-                ep for ep in metadata.entry_points() if ep.group == "axiom.formatters"
+                ep
+                for ep in metadata.entry_points()
+                if ep.group == "axiom.formatters"
             ]
         if not eps:
             import pytest
@@ -139,16 +141,16 @@ def test_import_axiom_without_optional_extras():
     # Verify axiom.formatters.yaml_fmt does not import ruamel at module level.
     yaml_mod = importlib.import_module("axiom.formatters.yaml_fmt")
     yaml_source = inspect.getsource(yaml_mod)
-    assert "from ruamel.yaml import" not in yaml_source.split("\n\n")[0], (
-        "ruamel.yaml imported at module level in yaml_fmt"
-    )
+    assert (
+        "from ruamel.yaml import" not in yaml_source.split("\n\n")[0]
+    ), "ruamel.yaml imported at module level in yaml_fmt"
 
     # Verify axiom.formatters.python_fmt does not import black at module level.
     py_mod = importlib.import_module("axiom.formatters.python_fmt")
     py_source = inspect.getsource(py_mod)
-    assert "import black" not in py_source.split("\n\n")[0], (
-        "black imported at module level in python_fmt"
-    )
+    assert (
+        "import black" not in py_source.split("\n\n")[0]
+    ), "black imported at module level in python_fmt"
 
     # Config defaults are importable without extras.
     from axiom.config import Config

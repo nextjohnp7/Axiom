@@ -66,7 +66,9 @@ class BlackFormatter(Formatter):
     def extension_language(self, ext: str) -> str:
         return "python"
 
-    def format(self, source: str, config: Config, language: str | None = None) -> str:
+    def format(
+        self, source: str, config: Config, language: str | None = None
+    ) -> str:
         if not self._binary:
             raise ExecutableNotFoundError(
                 "Black is not installed. Install it with "

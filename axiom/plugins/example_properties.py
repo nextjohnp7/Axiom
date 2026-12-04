@@ -46,7 +46,9 @@ class PropertiesFormatter(Formatter):
         }
         return mapping.get(ext.lower(), "properties")
 
-    def format(self, source: str, config: Config, language: str | None = None) -> str:
+    def format(
+        self, source: str, config: Config, language: str | None = None
+    ) -> str:
         entries = self._parse(source)
         lines: list[str] = []
         for key, value, comment in entries:
@@ -73,7 +75,9 @@ class PropertiesFormatter(Formatter):
             match = _LINE.match(line)
             if not match:
                 raise ParseError(f"Invalid properties line: {raw!r}")
-            entries.append((match.group("key"), match.group("value"), pending_comment))
+            entries.append(
+                (match.group("key"), match.group("value"), pending_comment)
+            )
             pending_comment = None
         return entries
 
