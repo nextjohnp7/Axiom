@@ -18,9 +18,7 @@ from ..config import Config
 from ..errors import (
     ExecutableNotFoundError,
     FormatterTimeoutError,
-    FormattingError,
     ParseError,
-    UnsupportedLanguageError,
 )
 from .base import Formatter
 

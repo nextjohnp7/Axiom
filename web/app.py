@@ -41,7 +41,9 @@ def _is_rate_limited(ip: str) -> bool:
     with _rate_limit_lock:
         timestamps = _rate_limit_state[ip]
         # Drop timestamps outside the window.
-        _rate_limit_state[ip] = [t for t in timestamps if now - t < _RATE_LIMIT_WINDOW_SECONDS]
+        _rate_limit_state[ip] = [
+            t for t in timestamps if now - t < _RATE_LIMIT_WINDOW_SECONDS
+        ]
         if len(_rate_limit_state[ip]) >= _RATE_LIMIT_MAX_REQUESTS:
             return True
         _rate_limit_state[ip].append(now)
@@ -106,17 +108,13 @@ def format_endpoint():
         ), 413
 
     try:
-        config = (
-            Config.from_dict(config_data) if config_data else axiom.config
-        )
+        config = Config.from_dict(config_data) if config_data else axiom.config
         engine_axiom = Axiom(config=config)
         formatted = engine_axiom.format_string(source, language)
         return _cors_headers(jsonify({"formatted": formatted, "error": None}))
     except ConfigError as exc:
         # Invalid config values (type/range) -> 400 with a clear message.
-        return _cors_headers(
-            jsonify({"formatted": None, "error": exc.message})
-        ), 400
+        return _cors_headers(jsonify({"formatted": None, "error": exc.message})), 400
     except FormatterError as exc:
         return _cors_headers(jsonify({"formatted": None, "error": str(exc)})), 400
     except Exception as exc:  # noqa: BLE001 — playground must never crash

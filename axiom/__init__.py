@@ -7,8 +7,8 @@ from .errors import (
     ConfigError,
     ExecutableNotFoundError,
     FormatterError,
-    FormattingError,
     FormatterTimeoutError,
+    FormattingError,
     ParseError,
     UnsupportedLanguageError,
 )
@@ -17,13 +17,13 @@ __all__ = [
     "Axiom",
     "Config",
     "Engine",
-    "FormatterError",
-    "UnsupportedLanguageError",
-    "ParseError",
-    "FormattingError",
     "ConfigError",
     "ExecutableNotFoundError",
+    "FormatterError",
     "FormatterTimeoutError",
+    "FormattingError",
+    "ParseError",
+    "UnsupportedLanguageError",
 ]
 
 __version__ = "0.1.0"

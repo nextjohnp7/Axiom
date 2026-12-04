@@ -8,11 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from .config import Config
-from .errors import (
-    ParseError,
-    FormattingError,
-    UnsupportedLanguageError,
-)
+from .errors import UnsupportedLanguageError
 from .formatters.registry import Registry
 
 

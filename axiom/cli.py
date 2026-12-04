@@ -31,8 +31,7 @@ _RECOVERY_HINTS: dict[str, str] = {
         "`pip install axiom[python]` or set BLACK_BIN to the black executable."
     ),
     "yaml": (
-        "ruamel.yaml is not installed. Install it with "
-        "`pip install axiom[yaml]`."
+        "ruamel.yaml is not installed. Install it with `pip install axiom[yaml]`."
     ),
 }
 
@@ -170,7 +169,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 engine.write_file(target)
                 print(f"formatted: {target}")
-        except FileNotFoundError as exc:
+        except FileNotFoundError:  # noqa: PERF203 — intentional: continue processing other files
             print(f"error: {target}: file not found.", file=sys.stderr)
             exit_code = 1
         except ConfigError as exc:
@@ -185,8 +184,7 @@ def main(argv: list[str] | None = None) -> int:
         except UnsupportedLanguageError as exc:
             hint = _recovery_for(exc)
             print(
-                f"error: {target}: {exc.message}"
-                + (f" {hint}" if hint else ""),
+                f"error: {target}: {exc.message}" + (f" {hint}" if hint else ""),
                 file=sys.stderr,
             )
             exit_code = 1

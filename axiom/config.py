@@ -115,7 +115,9 @@ class Config:
         return value  # type: ignore[return-value]
 
     def _validate_line_width(self, value: object, errors: list[str]) -> int:
-        return self._validate_int(value, "line_width", LINE_WIDTH_MIN, LINE_WIDTH_MAX, errors)
+        return self._validate_int(
+            value, "line_width", LINE_WIDTH_MIN, LINE_WIDTH_MAX, errors
+        )
 
     def _validate_indent_width(self, value: object, errors: list[str]) -> int:
         return self._validate_int(

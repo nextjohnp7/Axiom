@@ -13,11 +13,10 @@ from __future__ import annotations
 import shutil
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
 
-from axiom import Axiom, ConfigError
+from axiom import ConfigError
 from axiom.config import Config
 from axiom.core import Engine
 from axiom.errors import (
@@ -30,7 +29,6 @@ from axiom.errors import (
 from axiom.formatters.json_fmt import JsonFormatter
 from axiom.formatters.registry import Registry
 from axiom.formatters.yaml_fmt import YamlFormatter
-
 
 # ------------------------------------------------------------------ #
 # Helpers                                                            #
@@ -176,7 +174,10 @@ def test_console_script_smoke_if_installed():
         capture_output=True,
         text=True,
     )
-    if result.returncode != 0 and "not found" in (result.stderr + result.stdout).lower():
+    if (
+        result.returncode != 0
+        and "not found" in (result.stderr + result.stdout).lower()
+    ):
         pytest.skip("axiom console script not installed in this environment")
     assert result.returncode == 0
     assert "json" in result.stdout
@@ -254,7 +255,11 @@ def test_yaml_format_real_environment():
 def test_large_json_source():
     """A >1 MB JSON source formats without corruption (cold start OK)."""
     engine = _engine(JsonFormatter())
-    big = "[" + ",".join('{"k%d": %d}' % (i, i) for i in range(60000)) + "]"
+    big = (
+        "["
+        + ",".join('{"k' + str(i) + '": ' + str(i) + "}" for i in range(60000))
+        + "]"
+    )
     assert len(big.encode("utf-8")) > 1_000_000
     out = engine.format_source(big, "json")
     assert out.strip().startswith("[")
@@ -269,8 +274,6 @@ def test_timeout_surfaces_as_formatter_timeout_error(monkeypatch):
     import subprocess
 
     import axiom.formatters.prettier_fmt as pf
-
-    original = pf.subprocess.run
 
     def hang(*args, **kwargs):
         raise subprocess.TimeoutExpired(args[0], 1)
