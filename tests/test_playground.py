@@ -25,9 +25,7 @@ def test_playground_config_defaults_endpoint(test_client):
 def test_playground_format_json(test_client):
     res = test_client.post(
         "/api/format",
-        data=json.dumps(
-            {"source": '{"a":1}', "language": "json", "config": {}}
-        ),
+        data=json.dumps({"source": '{"a":1}', "language": "json", "config": {}}),
         content_type="application/json",
     )
     assert res.status_code == 200
@@ -39,9 +37,7 @@ def test_playground_format_json(test_client):
 def test_playground_format_invalid(test_client):
     res = test_client.post(
         "/api/format",
-        data=json.dumps(
-            {"source": "{not json", "language": "json", "config": {}}
-        ),
+        data=json.dumps({"source": "{not json", "language": "json", "config": {}}),
         content_type="application/json",
     )
     assert res.status_code == 400

@@ -47,8 +47,7 @@ def make_yaml(n: int) -> str:
 
 def make_js(n: int) -> str:
     lines = [
-        f"const obj{i} = {{ a: {i}, b: [{i}, {i + 1}, {i + 2}] }};"
-        for i in range(n)
+        f"const obj{i} = {{ a: {i}, b: [{i}, {i + 1}, {i + 2}] }};" for i in range(n)
     ]
     return "\n".join(lines) + "\n"
 
@@ -69,9 +68,7 @@ def make_md(n: int) -> str:
 def _tool_version(command: list[str]) -> str:
     """Return version string for a CLI tool, or 'not installed'."""
     try:
-        result = subprocess.run(
-            command, capture_output=True, text=True, timeout=10
-        )
+        result = subprocess.run(command, capture_output=True, text=True, timeout=10)
         if result.returncode == 0:
             return result.stdout.strip().splitlines()[0]
     except (FileNotFoundError, subprocess.TimeoutExpired):

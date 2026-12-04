@@ -60,9 +60,7 @@ def _cors_headers(response: Response) -> Response:
 
 @app.get("/")
 def index():
-    return _cors_headers(
-        send_from_directory(app.static_folder, "playground.html")
-    )
+    return _cors_headers(send_from_directory(app.static_folder, "playground.html"))
 
 
 @app.get("/api/languages")
@@ -95,9 +93,7 @@ def format_endpoint():
     client_ip = request.remote_addr or "unknown"
     if _is_rate_limited(client_ip):
         return (
-            _cors_headers(
-                jsonify({"formatted": None, "error": "rate limit exceeded"})
-            ),
+            _cors_headers(jsonify({"formatted": None, "error": "rate limit exceeded"})),
             429,
         )
 
@@ -140,9 +136,7 @@ def format_endpoint():
     except Exception as exc:  # noqa: BLE001 — playground must never crash
         return (
             _cors_headers(
-                jsonify(
-                    {"formatted": None, "error": f"Unexpected error: {exc}"}
-                )
+                jsonify({"formatted": None, "error": f"Unexpected error: {exc}"})
             ),
             500,
         )

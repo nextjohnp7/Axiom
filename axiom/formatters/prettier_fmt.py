@@ -55,8 +55,7 @@ class PrettierFormatter(Formatter):
     def languages(self) -> Iterable[str]:
         return tuple(sorted(self._LANG_EXT.keys()))
 
-    @staticmethod
-    def _resolve_binary() -> tuple[str | None, bool]:
+    def _resolve_binary(self) -> tuple[str | None, bool]:
         """Resolve the Prettier executable.
 
         Priority:
@@ -101,9 +100,7 @@ class PrettierFormatter(Formatter):
     def extension_language(self, ext: str) -> str:
         return self._LANG_EXT.get(ext.lower(), "js")
 
-    def format(
-        self, source: str, config: Config, language: str | None = None
-    ) -> str:
+    def format(self, source: str, config: Config, language: str | None = None) -> str:
         if not self._binary:
             raise ExecutableNotFoundError(
                 "Prettier is not installed. Install it with "

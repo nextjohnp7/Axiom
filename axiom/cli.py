@@ -41,9 +41,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="axiom",
         description="Opinionated code formatter",
     )
-    parser.add_argument(
-        "files", nargs="*", help="Files or directories to format"
-    )
+    parser.add_argument("files", nargs="*", help="Files or directories to format")
     parser.add_argument(
         "--check",
         action="store_true",
@@ -110,9 +108,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 1
     except (OSError, ValueError) as exc:
-        print(
-            f"error: cannot read config {args.config}: {exc}", file=sys.stderr
-        )
+        print(f"error: cannot read config {args.config}: {exc}", file=sys.stderr)
         return 1
 
     registry: Registry
@@ -178,9 +174,9 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 engine.write_file(target)
                 print(f"formatted: {target}")
-        except (
+        except (  # noqa: PERF203 — intentional: continue processing other files
             FileNotFoundError
-        ):  # noqa: PERF203 — intentional: continue processing other files
+        ):
             print(f"error: {target}: file not found.", file=sys.stderr)
             exit_code = 1
         except ConfigError as exc:
@@ -195,8 +191,7 @@ def main(argv: list[str] | None = None) -> int:
         except UnsupportedLanguageError as exc:
             hint = _recovery_for(exc)
             print(
-                f"error: {target}: {exc.message}"
-                + (f" {hint}" if hint else ""),
+                f"error: {target}: {exc.message}" + (f" {hint}" if hint else ""),
                 file=sys.stderr,
             )
             exit_code = 1

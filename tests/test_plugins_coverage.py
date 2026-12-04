@@ -100,9 +100,7 @@ def test_properties_formatter_format():
 def test_properties_formatter_invalid_line():
     fmt = PropertiesFormatter()
     with pytest.raises(ParseError):
-        fmt.format(
-            "invalid line without equals\n", Config.defaults(), "properties"
-        )
+        fmt.format("invalid line without equals\n", Config.defaults(), "properties")
 
 
 def test_example_properties_module_level_formatter():

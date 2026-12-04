@@ -82,14 +82,10 @@ class Config:
     def _validate_all(self) -> None:
         errors: list[str] = []
         self.line_width = self._validate_line_width(self.line_width, errors)
-        self.indent_width = self._validate_indent_width(
-            self.indent_width, errors
-        )
+        self.indent_width = self._validate_indent_width(self.indent_width, errors)
         self.indent_char = self._validate_indent_char(self.indent_char, errors)
         self.quote_style = self._validate_quote_style(self.quote_style, errors)
-        self.semicolons = self._validate_bool(
-            self.semicolons, "semicolons", errors
-        )
+        self.semicolons = self._validate_bool(self.semicolons, "semicolons", errors)
         self.trailing_commas = self._validate_trailing_commas(
             self.trailing_commas, errors
         )
@@ -110,9 +106,7 @@ class Config:
         value: object, name: str, minimum: int, maximum: int, errors: list[str]
     ) -> int:
         if isinstance(value, bool) or not isinstance(value, int):
-            errors.append(
-                f"{name} must be an integer (got {type(value).__name__})"
-            )
+            errors.append(f"{name} must be an integer (got {type(value).__name__})")
             return 0  # placeholder; __post_init__ raises before use
         if value < minimum or value > maximum:
             errors.append(
@@ -160,9 +154,7 @@ class Config:
     @staticmethod
     def _validate_bool(value: object, name: str, errors: list[str]) -> bool:
         if not isinstance(value, bool):
-            errors.append(
-                f"{name} must be a boolean (got {type(value).__name__})"
-            )
+            errors.append(f"{name} must be a boolean (got {type(value).__name__})")
         return value  # type: ignore[return-value]
 
     # ------------------------------------------------------------------ #

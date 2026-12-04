@@ -39,8 +39,7 @@ class BlackFormatter(Formatter):
     def languages(self) -> Iterable[str]:
         return ("python", "py")
 
-    @staticmethod
-    def _resolve_binary() -> str | None:
+    def _resolve_binary(self) -> str | None:
         """Resolve the Black executable.
 
         Priority:
@@ -67,9 +66,7 @@ class BlackFormatter(Formatter):
     def extension_language(self, ext: str) -> str:
         return "python"
 
-    def format(
-        self, source: str, config: Config, language: str | None = None
-    ) -> str:
+    def format(self, source: str, config: Config, language: str | None = None) -> str:
         if not self._binary:
             raise ExecutableNotFoundError(
                 "Black is not installed. Install it with "

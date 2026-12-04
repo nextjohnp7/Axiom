@@ -40,9 +40,7 @@ def test_prettier_invalid_raises():
 @pytest.mark.skipif(not _available(), reason="prettier binary not available")
 def test_prettier_formats_markdown():
     engine = _engine()
-    src = (
-        "# Heading\n\nSome text **bold** and *italic*.\n\n- item 1\n- item 2\n"
-    )
+    src = "# Heading\n\nSome text **bold** and *italic*.\n\n- item 1\n- item 2\n"
     out = engine.format_source(src, "markdown")
     assert out.strip()
     assert engine.format_source(out, "markdown") == out
