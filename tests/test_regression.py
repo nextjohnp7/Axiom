@@ -20,8 +20,10 @@ from axiom.core import Engine
 from axiom.errors import FormatterError, ParseError
 from axiom.formatters.json_fmt import JsonFormatter
 from axiom.formatters.prettier_fmt import PrettierFormatter
+from axiom.formatters.python_fmt import BlackFormatter
 from axiom.formatters.registry import Registry
 from axiom.formatters.yaml_fmt import YamlFormatter
+from axiom.plugins.example_properties import PropertiesFormatter
 
 
 def _engine_with(*formatters) -> Engine:
@@ -74,13 +76,81 @@ def test_yaml_semantic_preservation_regression():
 
 # ---------------------------------------------------------------- determinism
 
-
 def test_determinism_regression():
     engine = _engine_with(JsonFormatter())
     src = '{"z":1,"a":[3,2,1]}'
     out1 = engine.format_source(src, "json")
     out2 = engine.format_source(src, "json")
     assert out1 == out2
+
+
+def test_determinism_yaml_regression():
+    engine = _engine_with(YamlFormatter())
+    src = "b: 2\na: 1\nc:\n  - 3\n  - 2\n  - 1\n"
+    out1 = engine.format_source(src, "yaml")
+    out2 = engine.format_source(src, "yaml")
+    assert out1 == out2
+
+
+def test_determinism_js_regression():
+    engine = _engine_with(PrettierFormatter())
+    src = "const a={b:1,c:2};\nfunction foo(){return a.b;}\n"
+    out1 = engine.format_source(src, "javascript")
+    out2 = engine.format_source(src, "javascript")
+    assert out1 == out2
+
+
+def test_determinism_python_regression():
+    engine = _engine_with(BlackFormatter())
+    src = "x=1\ny=2\n"
+    out1 = engine.format_source(src, "python")
+    out2 = engine.format_source(src, "python")
+    assert out1 == out2
+
+
+def test_determinism_markdown_regression():
+    engine = _engine_with(PrettierFormatter())
+    src = "# Heading\n\nSome text **bold** and *italic*.\n\n- item 1\n- item 2\n"
+    out1 = engine.format_source(src, "markdown")
+    out2 = engine.format_source(src, "markdown")
+    assert out1 == out2
+
+
+def test_determinism_properties_regression():
+    engine = _engine_with(PropertiesFormatter())
+    src = "b=2\na=1\n"
+    out1 = engine.format_source(src, "properties")
+    out2 = engine.format_source(src, "properties")
+    assert out1 == out2
+
+
+def test_formatter_versions_recorded():
+    """Record versions of external formatters for determinism tracking."""
+    import shutil
+    import subprocess
+
+    versions = {}
+    prettier = shutil.which("prettier")
+    black = shutil.which("black")
+    if prettier:
+        import subprocess
+        result = subprocess.run(
+            [prettier, "--version"], capture_output=True, text=True
+        )
+        versions["prettier"] = result.stdout.strip()
+    if black:
+        result = subprocess.run(
+            [black, "--version"], capture_output=True, text=True
+        )
+        versions["black"] = result.stdout.strip()
+    try:
+        import ruamel.yaml
+
+        versions["ruamel.yaml"] = getattr(ruamel.yaml, "__version__", "unknown")
+    except ImportError:
+        versions["ruamel.yaml"] = "not installed"
+    print(f"Formatter versions: {versions}")
+    assert isinstance(versions, dict)
 
 
 # ------------------------------------------------------------- non-destructive
