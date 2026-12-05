@@ -76,6 +76,7 @@ def test_yaml_semantic_preservation_regression():
 
 # ---------------------------------------------------------------- determinism
 
+
 def test_determinism_regression():
     engine = _engine_with(JsonFormatter())
     src = '{"z":1,"a":[3,2,1]}'
@@ -110,7 +111,9 @@ def test_determinism_python_regression():
 
 def test_determinism_markdown_regression():
     engine = _engine_with(PrettierFormatter())
-    src = "# Heading\n\nSome text **bold** and *italic*.\n\n- item 1\n- item 2\n"
+    src = (
+        "# Heading\n\nSome text **bold** and *italic*.\n\n- item 1\n- item 2\n"
+    )
     out1 = engine.format_source(src, "markdown")
     out2 = engine.format_source(src, "markdown")
     assert out1 == out2
@@ -134,6 +137,7 @@ def test_formatter_versions_recorded():
     black = shutil.which("black")
     if prettier:
         import subprocess
+
         result = subprocess.run(
             [prettier, "--version"], capture_output=True, text=True
         )
