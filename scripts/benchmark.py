@@ -5,23 +5,40 @@ Generates source files for JSON, YAML, JavaScript, and Markdown, formats them
 repeatedly, and reports wall-clock time plus throughput. Cold start (first
 call) is measured separately from warm calls.
 
+Reports median and percentiles (p50, p95) instead of mean only, includes
+1–10 MB file sizes, and records the runtime environment (OS, Python, formatter
+versions).
+
 Results are written to BENCHMARK.md.
 """
 
 from __future__ import annotations
 
 import json
+import platform
+import statistics
 import subprocess
 import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
+from typing import TypedDict
 
 from axiom import Axiom
 
-REPEATS = 5
+REPEATS = 7
 SIZES = [10, 100, 1000]  # number of top-level entries
-LARGE_SIZES = [15000]  # entries that produce >1 MB source for JSON/YAML
+LARGE_SIZES = [15000, 50000]  # entries that produce >1 MB source for JSON/YAML
+
+
+class BenchResult(TypedDict):
+    language: str
+    entries: int
+    source_bytes: int
+    cold_start_seconds: float
+    p50_seconds: float
+    p95_seconds: float
+    bytes_per_sec: float
 
 
 def make_json(n: int) -> str:
@@ -93,9 +110,26 @@ def _dependency_versions() -> dict[str, str]:
     return versions
 
 
+def _percentile(times: list[float], pct: float) -> float:
+    """Return the *pct* percentile of *times* (linear interpolation)."""
+    return statistics.quantiles(times, n=100, method="inclusive")[
+        int(round(pct)) - 1
+    ]
+
+
+def _environment_info() -> dict[str, str]:
+    """Collect runtime environment info for the benchmark report."""
+    return {
+        "os": platform.system(),
+        "os_version": platform.release(),
+        "python": platform.python_version(),
+        "architecture": platform.machine(),
+    }
+
+
 def bench(
     name: str, maker: Callable[[int], str], language: str, sizes: list[int]
-) -> list[dict]:
+) -> list[BenchResult]:
     axiom = Axiom()
     results = []
     for n in sizes:
@@ -112,7 +146,8 @@ def bench(
             start = time.perf_counter()
             axiom.format_string(source, language)
             times.append(time.perf_counter() - start)
-        avg = sum(times) / len(times)
+        p50 = _percentile(times, 50)
+        p95 = _percentile(times, 95)
 
         results.append(
             {
@@ -120,8 +155,9 @@ def bench(
                 "entries": n,
                 "source_bytes": len(source.encode("utf-8")),
                 "cold_start_seconds": round(cold_seconds, 6),
-                "avg_seconds": round(avg, 6),
-                "bytes_per_sec": round(len(source) / avg, 1) if avg > 0 else 0,
+                "p50_seconds": round(p50, 6),
+                "p95_seconds": round(p95, 6),
+                "bytes_per_sec": round(len(source) / p50, 1) if p50 > 0 else 0,
             }
         )
     return results
@@ -131,6 +167,7 @@ def main() -> None:
     large = "--large" in sys.argv
     sizes = LARGE_SIZES if large else SIZES
     versions = _dependency_versions()
+    env = _environment_info()
 
     all_results = []
     all_results += bench("json", make_json, "json", sizes)
@@ -144,20 +181,24 @@ def main() -> None:
     lines = ["# Axiom Benchmark Results", ""]
     lines.append(f"Repeats per size: {REPEATS}")
     lines.append("")
+    lines.append("## Runtime environment")
+    for name, val in env.items():
+        lines.append(f"- {name}: {val}")
+    lines.append("")
     lines.append("## Dependency versions")
     for name, ver in versions.items():
         lines.append(f"- {name}: {ver}")
     lines.append("")
     lines.append(
-        "| language | entries | source bytes | cold start (s) | avg seconds | bytes/sec |"
+        "| language | entries | source bytes | cold start (s) | p50 (s) | p95 (s) | bytes/sec |"
     )
-    lines.append("| --- | --- | --- | --- | --- | --- |")
+    lines.append("| --- | --- | --- | --- | --- | --- | --- |")
     for r in all_results:
         lines.extend(
             [
                 f"| {r['language']} | {r['entries']} | {r['source_bytes']} | "
-                f"{r['cold_start_seconds']} | {r['avg_seconds']} | "
-                f"{r['bytes_per_sec']} |",
+                f"{r['cold_start_seconds']} | {r['p50_seconds']} | "
+                f"{r['p95_seconds']} | {r['bytes_per_sec']} |",
             ]
         )
     lines.append("")
