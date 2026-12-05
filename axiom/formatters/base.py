@@ -49,3 +49,12 @@ class Formatter(ABC):
         ``language`` is optional and helps multi-language formatters (e.g.
         Prettier) pick the right parser.
         """
+
+    def is_available(self) -> bool:
+        """Return True if this formatter can format source right now.
+
+        Built-in formatters (stdlib-based) always return True. Formatters that
+        wrap external binaries (Prettier, Black) should override this to check
+        binary availability. Used by Registry to detect shadowed plugins.
+        """
+        return True

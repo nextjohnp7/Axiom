@@ -122,3 +122,7 @@ class BlackFormatter(Formatter):
         if not out.endswith("\n"):
             out += "\n"
         return out
+
+    def is_available(self) -> bool:
+        """Black is available only if its binary was resolved."""
+        return self._binary is not None

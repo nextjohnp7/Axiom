@@ -158,3 +158,51 @@ def test_import_axiom_without_optional_extras():
     cfg = Config.defaults()
     assert cfg.line_width == 80
     assert cfg.indent_width == 2
+
+
+class ShadowFormatter(JsonFormatter):
+    """Formatter that reports itself as unavailable (missing binary)."""
+
+    name = "shadow"
+
+    @property
+    def languages(self):
+        return ("shadow",)
+
+    def is_available(self) -> bool:
+        return False
+
+
+def test_registry_override_does_not_create_conflict():
+    """register(override=True) records override, not conflict."""
+    registry = Registry()
+    first = JsonFormatter()
+    second = JsonFormatter()
+    registry.register(first)
+    registry.register(second, override=True)
+    assert "json" in registry.languages()
+    assert len(registry.conflicts) == 0
+    assert len(registry.overrides) >= 1
+
+
+def test_registry_shadow_detected():
+    """Formatter with is_available()=False appears in shadows."""
+    registry = Registry()
+    registry.register(ShadowFormatter())
+    assert len(registry.shadows) >= 1
+    assert "shadow" in registry.shadows[0]
+
+
+def test_registry_summary_returns_all_categories():
+    """summary() returns loaded, shadows, conflicts, overrides."""
+    registry = Registry()
+    registry.register(JsonFormatter())
+    summary = registry.summary()
+    assert "loaded" in summary
+    assert "shadows" in summary
+    assert "conflicts" in summary
+    assert "overrides" in summary
+    assert "json" in summary["loaded"]
+    assert summary["shadows"] == []
+    assert summary["conflicts"] == []
+    assert summary["overrides"] == []
