@@ -181,6 +181,35 @@ python -m pytest tests/
 See `BENCHMARK.md` for measured formatting throughput (JSON ~5 MB/s, YAML
 ~89 KB/s, JavaScript via Prettier ~56 KB/s).
 
+## Version compatibility & known incompatibilities
+
+Axiom follows semantic versioning for its public API (`axiom.Axiom`,
+`axiom.Config`, `axiom.Engine`, `axiom.formatters.Formatter`). Plugin API
+stability guarantees:
+
+- **Loaded**: a formatter is registered and its external binary (if any) is
+  available. Fully functional.
+- **Shadow**: a formatter is registered but its external binary is missing
+  (e.g. Prettier not installed). `format()` raises
+  `axiom.errors.ExecutableNotFoundError`.
+- **Conflict**: two plugins claim the same language or extension. Last
+  registration wins; conflict is recorded in `Registry.conflicts`.
+- **Override**: a plugin intentionally replaces another. Use
+  `registry.register(formatter, override=True)`; recorded in
+  `Registry.overrides`.
+
+Known incompatibilities:
+
+| Formatter | Version constraint | Notes |
+|-----------|-------------------|-------|
+| Black | `>=24.0,<25.0` | Black 25+ may change output formatting; pin to avoid drift. |
+| ruamel.yaml | `>=0.18,<0.19` | ruamel.yaml 0.19+ may change YAML serialization. |
+| Prettier | `3.x` | Prettier 2.x is not supported; Prettier 3+ required. |
+| Node.js | `>=18` | Required for Prettier-backed languages. |
+
+Black ignores `quote_style` and `trailing_commas` by design (Black decides
+those). Black also does not support tabs (`indent_char`).
+
 ## License
 
 MIT License — see `LICENSE`.
