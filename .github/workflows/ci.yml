@@ -119,3 +119,40 @@ jobs:
         run: |
           python -m axiom.cli axiom/ tests/ scripts/ web/app.py
           git diff --exit-code -- axiom/ tests/ scripts/ web/app.py
+
+  matrix-dependency:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        extras:
+          - ""
+          - "yaml"
+          - "python"
+          - "playground"
+          - "yaml,python,playground,dev"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Axiom with extras
+        run: |
+          python -m pip install --upgrade pip
+          if [ "${{ matrix.extras }}" != "" ]; then
+            pip install -e ".[${{ matrix.extras }}]"
+          else
+            pip install -e .
+          fi
+      - name: Verify axiom imports cleanly
+        run: python -c "import axiom; print('import OK')"
+      - name: Verify CLI lists languages
+        run: axiom --list-languages
+      - name: Verify core formatter works (JSON)
+        run: |
+          echo '{"z":1,"a":2}' > /tmp/axiom-smoke.json
+          axiom /tmp/axiom-smoke.json
+          echo "JSON format OK"
+      - name: Verify optional formatter availability
+        run: python -c "from axiom import Axiom; a = Axiom(); langs = set(a.languages); print('yaml:', 'yaml' in langs, 'python:', 'python' in langs, 'markdown:', 'markdown' in langs, 'json:', 'json' in langs)"
