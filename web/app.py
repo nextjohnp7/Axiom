@@ -6,8 +6,10 @@ same Axiom API as the CLI, guaranteeing identical results.
 
 from __future__ import annotations
 
+import logging
 import os
 import time
+import uuid
 from collections import defaultdict
 from threading import Lock
 
@@ -35,6 +37,25 @@ _RATE_LIMIT_MAX_REQUESTS = 60
 _rate_limit_state: dict[str, list[float]] = defaultdict(list)
 _rate_limit_lock = Lock()
 
+#: Observability counters: {status_code: count}.
+_metrics: dict[int, int] = defaultdict(int)
+_metrics_lock = Lock()
+
+#: Total bytes of formatted output returned.
+_metrics_bytes_formatted = 0
+_metrics_bytes_lock = Lock()
+
+logger = logging.getLogger("axiom.playground")
+
+
+def _record_metric(status_code: int, bytes_formatted: int = 0) -> None:
+    """Thread-safe metric counter for status codes and formatted bytes."""
+    with _metrics_lock:
+        _metrics[status_code] += 1
+    with _metrics_bytes_lock:
+        global _metrics_bytes_formatted
+        _metrics_bytes_formatted += bytes_formatted
+
 
 def _is_rate_limited(ip: str) -> bool:
     now = time.time()
@@ -56,6 +77,18 @@ def _cors_headers(response: Response) -> Response:
     response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
     response.headers["Access-Control-Allow-Headers"] = "Content-Type"
     return response
+
+
+def _binary_status() -> dict[str, str]:
+    """Return availability status of external formatter binaries."""
+    import shutil
+
+    return {
+        "prettier": (
+            "available" if shutil.which("prettier") else "not installed"
+        ),
+        "black": "available" if shutil.which("black") else "not installed",
+    }
 
 
 @app.get("/")
@@ -84,6 +117,24 @@ def health():
                 "status": "ok",
                 "version": "0.1.0",
                 "languages": len(axiom.languages),
+                "binaries": _binary_status(),
+            }
+        )
+    )
+
+
+@app.get("/api/metrics")
+def metrics():
+    """Observability metrics for the playground."""
+    with _metrics_lock:
+        metrics_copy = dict(_metrics)
+    with _metrics_bytes_lock:
+        bytes_copy = _metrics_bytes_formatted
+    return _cors_headers(
+        jsonify(
+            {
+                "requests_by_status": metrics_copy,
+                "bytes_formatted_total": bytes_copy,
             }
         )
     )
@@ -91,9 +142,17 @@ def health():
 
 @app.post("/api/format")
 def format_endpoint():
+    request_id = str(uuid.uuid4())
+    start = time.time()
+
     # Simple rate limiting to protect against abuse.
     client_ip = request.remote_addr or "unknown"
     if _is_rate_limited(client_ip):
+        logger.warning(
+            "rate limit exceeded",
+            extra={"request_id": request_id, "ip": client_ip},
+        )
+        _record_metric(429)
         return (
             _cors_headers(
                 jsonify({"formatted": None, "error": "rate limit exceeded"})
@@ -109,6 +168,15 @@ def format_endpoint():
     # Reject sources larger than the configured limit (defense in depth;
     # Flask also rejects oversized request bodies with 413).
     if len(source) > app.config["MAX_CONTENT_LENGTH"]:
+        logger.warning(
+            "source too large",
+            extra={
+                "request_id": request_id,
+                "source_bytes": len(source),
+                "limit": app.config["MAX_CONTENT_LENGTH"],
+            },
+        )
+        _record_metric(413)
         return (
             _cors_headers(
                 jsonify(
@@ -125,14 +193,42 @@ def format_endpoint():
         config = Config.from_dict(config_data) if config_data else axiom.config
         engine_axiom = Axiom(config=config)
         formatted = engine_axiom.format_string(source, language)
+        elapsed = time.time() - start
+        logger.info(
+            "format success",
+            extra={
+                "request_id": request_id,
+                "language": language,
+                "source_bytes": len(source),
+                "formatted_bytes": len(formatted),
+                "elapsed_seconds": round(elapsed, 6),
+            },
+        )
+        _record_metric(200, len(formatted))
         return _cors_headers(jsonify({"formatted": formatted, "error": None}))
     except ConfigError as exc:
         # Invalid config values (type/range) -> 400 with a clear message.
+        logger.warning(
+            "config error",
+            extra={
+                "request_id": request_id,
+                "error": exc.message,
+            },
+        )
+        _record_metric(400)
         return (
             _cors_headers(jsonify({"formatted": None, "error": exc.message})),
             400,
         )
     except FormatterError as exc:
+        logger.warning(
+            "formatter error",
+            extra={
+                "request_id": request_id,
+                "error": str(exc),
+            },
+        )
+        _record_metric(400)
         return (
             _cors_headers(jsonify({"formatted": None, "error": str(exc)})),
             400,

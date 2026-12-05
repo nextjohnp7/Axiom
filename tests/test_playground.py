@@ -297,3 +297,50 @@ def test_playground_rate_limiting(test_client, monkeypatch):
     assert res.status_code == 429
     data = res.get_json()
     assert "rate limit" in data["error"].lower()
+
+
+def test_playground_health_includes_binaries(test_client):
+    """Health endpoint should report binary availability."""
+    res = test_client.get("/api/health")
+    assert res.status_code == 200
+    data = res.get_json()
+    assert data["status"] == "ok"
+    assert "binaries" in data
+    assert "prettier" in data["binaries"]
+    assert "black" in data["binaries"]
+
+
+def test_playground_metrics_endpoint(test_client):
+    """Metrics endpoint should return request counters."""
+    res = test_client.get("/api/metrics")
+    assert res.status_code == 200
+    data = res.get_json()
+    assert "requests_by_status" in data
+    assert "bytes_formatted_total" in data
+    assert isinstance(data["requests_by_status"], dict)
+    assert isinstance(data["bytes_formatted_total"], int)
+
+
+def test_playground_metrics_count_format_requests(test_client):
+    """Metrics should increment for each format request."""
+    # Reset metrics
+    import web.app as wa
+
+    with wa._metrics_lock:
+        wa._metrics.clear()
+    with wa._metrics_bytes_lock:
+        wa._metrics_bytes_formatted = 0
+
+    # Make a successful format request
+    res = test_client.post(
+        "/api/format",
+        data=json.dumps({"source": '{"a":1}', "language": "json"}),
+        content_type="application/json",
+    )
+    assert res.status_code == 200
+
+    # Check metrics
+    res = test_client.get("/api/metrics")
+    data = res.get_json()
+    assert data["requests_by_status"].get("200", 0) >= 1
+    assert data["bytes_formatted_total"] > 0
