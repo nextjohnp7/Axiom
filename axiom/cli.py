@@ -187,6 +187,15 @@ def _language_for(path: str, registry: Registry) -> str:
     )
 
 
+def _has_known_extension(path: str) -> bool:
+    """Return True if the file has an extension at all.
+
+    Files with no extension (e.g. .axiomignore) are skipped silently.
+    Files with an unknown extension still produce a normal error.
+    """
+    return bool(Path(path).suffix.lstrip("."))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -244,8 +253,8 @@ def main(argv: list[str] | None = None) -> int:
     }
     # Load .axiomignore from current working directory.
     ignore_patterns = _load_ignore_patterns(Path.cwd())
-    # File hash cache: {path: hash} — skip re-formatting unchanged files.
-    _hash_cache: dict[str, str] = {}
+    # File hash cache: set of SHA-256 digests already formatted in this run.
+    _seen_hashes: set[str] = set()
     for pattern in args.files:
         p = Path(pattern)
         if p.is_dir():
@@ -271,6 +280,9 @@ def main(argv: list[str] | None = None) -> int:
 
     exit_code = 0
     for target in targets:
+        # Skip files with no extension (e.g. .axiomignore).
+        if not _has_known_extension(target):
+            continue
         # Hash cache: skip if file content hasn't changed since last format.
         try:
             current_hash = _file_hash(target)
@@ -278,11 +290,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"error: {target}: cannot read file.", file=sys.stderr)
             exit_code = 1
             continue
-        if target in _hash_cache and _hash_cache[target] == current_hash:
+        if current_hash in _seen_hashes:
             print(f"unchanged: {target}")
-            _hash_cache[target] = current_hash
             continue
-        _hash_cache[target] = current_hash
+        _seen_hashes.add(current_hash)
 
         try:
             if args.diff:
