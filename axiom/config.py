@@ -14,8 +14,6 @@ from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 from typing import ClassVar
 
-import tomllib
-
 from .errors import ConfigError
 
 #: Minimum / maximum accepted ``line_width``.
@@ -214,6 +212,16 @@ class Config:
         if not p.exists():
             return cls.defaults()
         if p.suffix == ".toml":
+            try:
+                import tomllib  # Python 3.11+
+            except ModuleNotFoundError:
+                try:
+                    import tomli as tomllib  # backport for Python <3.11
+                except ModuleNotFoundError as exc:
+                    raise ConfigError(
+                        "TOML config requires `tomli` (Python <3.11) "
+                        "or Python >=3.11. Install with `pip install tomli`."
+                    ) from exc
             with p.open("rb") as f:
                 data = tomllib.load(f)
         else:
