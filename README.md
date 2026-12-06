@@ -168,7 +168,7 @@ See `PLUGINS.md` for the plugin development guide, and
 
 ## Test status
 
-129 tests passing in the core suite (2 skipped when the package is not installed).
+155 tests passing in the core suite (2 skipped when the package is not installed).
 Run with:
 
 ```bash
