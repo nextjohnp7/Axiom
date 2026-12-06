@@ -7,7 +7,9 @@ name = "axiom"
 version = "0.1.0"
 description = "Opinionated, production-ready code formatter"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    "tomli>=2.0,<3.0; python_version < '3.11'",
+]
 
 [project.optional-dependencies]
 yaml = ["ruamel.yaml>=0.18,<0.19", "PyYAML>=6.0,<7.0"]
