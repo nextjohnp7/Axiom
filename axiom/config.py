@@ -14,6 +14,8 @@ from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 from typing import ClassVar
 
+import tomllib
+
 from .errors import ConfigError
 
 #: Minimum / maximum accepted ``line_width``.
@@ -197,12 +199,25 @@ class Config:
 
     @classmethod
     def load(cls, path: str | Path | None) -> Config:
-        if path is None:
-            return cls.defaults()
+        if path is not None:
+            return cls._load_file(path)
+        # Auto-discover project config: .axiom.toml or .axiom.json in cwd.
+        for name in (".axiom.toml", ".axiom.json"):
+            p = Path.cwd() / name
+            if p.exists():
+                return cls._load_file(p)
+        return cls.defaults()
+
+    @classmethod
+    def _load_file(cls, path: str | Path) -> Config:
         p = Path(path)
         if not p.exists():
             return cls.defaults()
-        data = json.loads(p.read_text(encoding="utf-8"))
+        if p.suffix == ".toml":
+            with p.open("rb") as f:
+                data = tomllib.load(f)
+        else:
+            data = json.loads(p.read_text(encoding="utf-8"))
         return cls.from_dict(data)
 
     def save(self, path: str | Path) -> None:

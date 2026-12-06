@@ -26,7 +26,7 @@ integration, and a web playground.
 | Markdown | `.md`, `.markdown` | Prettier 3 | `prettier` binary | requires Node.js + prettier |
 | Properties | `.properties` | stdlib only | — | example third-party plugin |
 | Dotenv / Env | `.env` | stdlib only | — | example third-party plugin |
-| Python | `.py` | Black 3 (binary) | `axiom[python]` | requires `black>=24.0` |
+| Python | `.py` | Black 24.x (binary) | `axiom[python]` | requires `black>=24.0` |
 
 ## Developer interfaces
 

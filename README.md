@@ -28,7 +28,7 @@ public API, VS Code extension, CI integration, and web playground.
 | Markdown | `.md`, `.markdown` | Prettier 3 | `prettier` binary |
 | Properties | `.properties` | stdlib only | — |
 | Dotenv / Env | `.env` | stdlib only | — |
-| Python | `.py` | Black 3 (binary) | `axiom[python]` |
+| Python | `.py` | Black 24.x (binary) | `axiom[python]` |
 
 ## Quick start
 
