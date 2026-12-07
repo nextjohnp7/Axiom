@@ -168,7 +168,7 @@ See `PLUGINS.md` for the plugin development guide, and
 
 ## Test status
 
-155 tests passing in the core suite (2 skipped when the package is not installed).
+169 tests passing in the core suite (2 skipped when the package is not installed).
 Run with:
 
 ```bash
@@ -209,6 +209,21 @@ Known incompatibilities:
 
 Black ignores `quote_style` and `trailing_commas` by design (Black decides
 those). Black also does not support tabs (`indent_char`).
+
+## Lint vs formatter policy
+
+Axiom uses two separate tools for code quality:
+
+- **Ruff** — lint and import sorting (`ruff check`). Configured in
+  `pyproject.toml` under `[tool.ruff]`. Ruff is *not* used for formatting
+  the Axiom codebase itself.
+- **Black** — canonical Python formatter (`axiom --check .` / CI
+  `format-check` job). Black is the single source of truth for Python
+  formatting in Axiom.
+
+This avoids conflicting style policies: Ruff flags issues, Black decides
+the layout. Never run `ruff format` on Axiom source — it conflicts with
+Black's output.
 
 ## License
 

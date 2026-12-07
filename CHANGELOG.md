@@ -58,4 +58,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - VS Code extension (`vscode-extension/`)
 - GitHub Actions CI (`test`, `lint`, `format-check` jobs)
 - Web playground (Flask backend + Prism.js frontend)
-- 129 tests, 2 skipped
+- 169 tests, 2 skipped

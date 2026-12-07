@@ -78,7 +78,7 @@ All dependencies are actively maintained and use permissive licenses (MIT / ISC 
 
 ## Test status
 
-129 tests passing in the core suite (entry-point test skipped when the package
+169 tests passing in the core suite (entry-point test skipped when the package
 is not installed). Core suite covers JSON, YAML, Prettier/web languages,
 Python/Black, CLI, public API, plugin system, and the web playground.
 
