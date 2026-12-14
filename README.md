@@ -111,7 +111,7 @@ a clear error (never silently coerced).
 |--------|--------|------|------|----------|--------------|------------|
 | `line_width` | int 10–500 | — | — | ✅ | ✅ (line-length) | — |
 | `indent_width` | int 1–16 | ✅ | ✅ | ✅ | ✅ | — |
-| `indent_char` | `" "` or `"\t"` | — | — | ✅ | — (spaces only) | — |
+| `indent_char` | `" "` (spasi) atau `"\t"` (tab) | — | — | ✅ | — (spasi saja) | — |
 | `quote_style` | `"double"` or `"single"` | — | — | ✅ | — | — |
 | `semicolons` | boolean | — | — | ✅ | — | — |
 | `trailing_commas` | `"none"`, `"es5"`, `"all"` | — | — | ✅ | — | — |
@@ -135,9 +135,9 @@ binaries, timeouts, and invalid syntax. The CLI prints actionable recovery
 steps, for example:
 
 - `error: file.js: Prettier is not installed. ... Install it with
-  \`npm install --save-dev prettier\` or set PRETTIER_BIN.`
+  `npm install --save-dev prettier` or set PRETTIER_BIN.`
 - `error: file.py: Black is not installed. ... Install it with
-  \`pip install axiom[python]\` or set BLACK_BIN.`
+  `pip install axiom[python]` or set BLACK_BIN.`
 - `error: file.yaml: Invalid YAML: ...`
 - `error: file.json: invalid syntax: ...`
 
@@ -206,9 +206,6 @@ Known incompatibilities:
 | ruamel.yaml | `>=0.18,<0.19` | ruamel.yaml 0.19+ may change YAML serialization. |
 | Prettier | `3.x` | Prettier 2.x is not supported; Prettier 3+ required. |
 | Node.js | `>=18` | Required for Prettier-backed languages. |
-
-Black ignores `quote_style` and `trailing_commas` by design (Black decides
-those). Black also does not support tabs (`indent_char`).
 
 ## Lint vs formatter policy
 
